@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900;
+  }
+}
+
+@layer components {
+  .security-status-active {
+    @apply text-white bg-[#2DC653];
+  }
+
+  .security-status-warning {
+    @apply text-white bg-[#F4A261];
+  }
+
+  .security-status-error {
+    @apply text-white bg-[#E63946];
+  }
+
+  .vpn-badge {
+    @apply bg-[#378ADD] text-white;
+  }
+
+  .ai-badge {
+    @apply bg-[#534AB7] text-white;
+  }
+
+  .security-card {
+    @apply bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden;
+  }
+
+  .security-card-header {
+    @apply px-6 py-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between;
+  }
+
+  .toggle-button {
+    @apply w-12 h-7 rounded-full transition-colors;
+  }
+
+  .toggle-button-active {
+    @apply bg-[#2DC653];
+  }
+
+  .toggle-button-inactive {
+    @apply bg-gray-300;
+  }
+
+  .toggle-knob {
+    @apply w-5 h-5 bg-white rounded-full shadow transform transition-transform;
+  }
+
+  .toggle-knob-active {
+    @apply translate-x-6;
+  }
+
+  .toggle-knob-inactive {
+    @apply translate-x-1;
+  }
+}
+
+@layer utilities {
+  .animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgba(156, 163, 175, 0.5);
+    border-radius: 3rem;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(156, 163, 175, 0.7);
+  }
+}
+
+/* Custom range slider styles */
+input[type="range"] {
+  @apply h-2 w-full rounded-full appearance-none cursor-pointer;
+  background: linear-gradient(to right, #378ADD 0%, #378ADD var(--value, 50%), #e5e7eb var(--value, 50%), #e5e7eb 100%);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  @apply w-5 h-5 rounded-full bg-[#378ADD] border-2 border-white shadow-lg appearance-none cursor-pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  @apply w-5 h-5 rounded-full bg-[#378ADD] border-2 border-white shadow-lg cursor-pointer;
+}
