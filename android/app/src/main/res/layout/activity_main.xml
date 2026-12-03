@@ -66,9 +66,88 @@
             android:visibility="gone" />
 
         <TextView
+            android:id="@+id/cut_warning"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="16dp"
+            android:background="#FDECEA"
+            android:padding="12dp"
+            android:textColor="#7A1A12"
+            android:visibility="gone" />
+
+        <!-- Mode Parent -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/parent_title"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/parent_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="#1F2937"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/parent_open"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="56dp"
+            android:text="@string/parent_open"
+            android:textSize="17sp" />
+
+        <LinearLayout
+            android:id="@+id/parent_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/always_on"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="@string/always_on_button"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/always_on_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="#1F2937"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/change_pin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="@string/pin_change_button"
+                android:textSize="17sp" />
+
+            <Button
+                android:id="@+id/parent_close"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="@string/parent_close"
+                android:textSize="17sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
             android:text="@string/what_it_does_title"
             android:textSize="17sp"
             android:textStyle="bold" />

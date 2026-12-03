@@ -3,6 +3,7 @@ package cm.guardian.app.vpn
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.VpnService
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
 import android.system.Os
@@ -17,6 +18,7 @@ import cm.guardian.app.dns.DnsQuestion
 import cm.guardian.app.dns.FilterPolicy
 import cm.guardian.app.net.Ipv4
 import cm.guardian.app.net.UdpPacket
+import cm.guardian.app.parent.ProtectionEvents
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
@@ -56,6 +58,16 @@ class GuardianVpnService : VpnService() {
         var isRunning = false
             private set
 
+        /** VPN permanent activé dans les paramètres d'Android (null : inconnu, avant Android 10). */
+        @Volatile
+        var alwaysOnEnabled: Boolean? = null
+            private set
+
+        /** « Bloquer les connexions sans VPN » : coupe Internet avec un VPN qui ne transporte que le DNS. */
+        @Volatile
+        var lockdownEnabled: Boolean? = null
+            private set
+
         /** Compteurs depuis le démarrage, affichés sur l'écran principal. */
         val queries = AtomicInteger()
         val blocked = AtomicInteger()
@@ -77,7 +89,9 @@ class GuardianVpnService : VpnService() {
         return START_STICKY
     }
 
+    /** Le VPN a été coupé hors de GUARDIAN (paramètres du téléphone, autre VPN). */
     override fun onRevoke() {
+        ProtectionEvents(this).recordCut()
         stopVpn()
         stopSelf()
     }
@@ -114,6 +128,10 @@ class GuardianVpnService : VpnService() {
         tunnel = established
         workers = Executors.newFixedThreadPool(8)
         isRunning = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            alwaysOnEnabled = isAlwaysOn
+            lockdownEnabled = isLockdownEnabled
+        }
         reader = Thread({ readLoop(established) }, "guardian-dns").also { it.start() }
         Log.i(TAG, "Protection activée")
     }
