@@ -343,9 +343,22 @@ class GestureCollectionActivity : Activity() {
         return super.dispatchTouchEvent(ev)
     }
 
+    /**
+     * Un geste (du doigt posé au doigt levé) appartient à l'exercice où il a commencé.
+     * Sans cela, la fin d'un glissement, encore en cours quand l'exercice suivant s'affiche,
+     * serait comptée dans l'exercice de code suivant.
+     */
+    private var gestureTask = 0
+    private var gestureType = "code"
+
     private fun record(ev: MotionEvent) {
         val rec = recording ?: return
-        val taskType = if (phase == Phase.CODE) "code" else "swipe"
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            gestureTask = exercise
+            gestureType = if (phase == Phase.CODE) "code" else "swipe"
+        }
+        val task = gestureTask
+        val taskType = gestureType
         val name = when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> "down"
             MotionEvent.ACTION_UP -> "up"
@@ -362,7 +375,7 @@ class GestureCollectionActivity : Activity() {
                     rec.addTouch(
                         TouchSample(
                             timeMs = ev.getHistoricalEventTime(h) - sessionStart,
-                            task = exercise,
+                            task = task,
                             taskType = taskType,
                             event = "move",
                             pointerId = ev.getPointerId(p),
@@ -377,15 +390,15 @@ class GestureCollectionActivity : Activity() {
                     )
                 }
             }
-            for (p in 0 until ev.pointerCount) rec.addTouch(sample(ev, p, taskType, name))
+            for (p in 0 until ev.pointerCount) rec.addTouch(sample(ev, p, task, taskType, name))
         } else {
-            rec.addTouch(sample(ev, ev.actionIndex, taskType, name))
+            rec.addTouch(sample(ev, ev.actionIndex, task, taskType, name))
         }
     }
 
-    private fun sample(ev: MotionEvent, p: Int, taskType: String, name: String) = TouchSample(
+    private fun sample(ev: MotionEvent, p: Int, task: Int, taskType: String, name: String) = TouchSample(
         timeMs = ev.eventTime - sessionStart,
-        task = exercise,
+        task = task,
         taskType = taskType,
         event = name,
         pointerId = ev.getPointerId(p),
