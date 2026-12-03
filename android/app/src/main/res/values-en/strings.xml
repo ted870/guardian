@@ -4,9 +4,17 @@
     <string name="status_off">Protection off</string>
     <string name="action_start">Turn on protection</string>
     <string name="action_stop">Turn off protection</string>
-    <string name="counters">%1$d requests · %2$d switched to safe mode · %3$d bypasses blocked</string>
+    <string name="counters">Since turned on:\n• %1$d website names checked\n• %2$d switched to safe mode (YouTube, Google…)\n• %3$d bypasses blocked</string>
+    <string name="counters_off">No website is checked while protection is off.</string>
+    <string name="action_check">Check protection</string>
+    <string name="check_running">Checking…</string>
+    <string name="check_youtube">YouTube</string>
+    <string name="check_google">Google Search</string>
+    <string name="check_protected">✅ protected</string>
+    <string name="check_not_protected">❌ NOT protected. Close and reopen the app, or restart the phone.</string>
+    <string name="check_unknown">⚠️ cannot check (no connection?)</string>
     <string name="private_dns_warning">This phone\'s “Private DNS” bypasses GUARDIAN. Turn it off: Settings → Connections → More connection settings → Private DNS → Off (or Automatic).</string>
     <string name="what_it_does_title">What GUARDIAN does</string>
-    <string name="what_it_does">• Blocks adult and malicious websites.\n• Forces YouTube Restricted Mode, in the app and in the browser.\n• Forces SafeSearch on Google, Bing and DuckDuckGo.\n• Stops browsers from bypassing the filter with encrypted DNS.\n\nTikTok: turn on Restricted Mode in TikTok → Profile → Settings → Family Pairing.</string>
+    <string name="what_it_does">• Blocks adult and malicious websites.\n• Forces YouTube Restricted Mode, in the app and in the browser.\n• Forces SafeSearch on Google, Bing and DuckDuckGo.\n• Stops browsers from bypassing the filter with encrypted DNS.\n\nAfter turning it on, close and reopen Chrome and YouTube so they pick it up.\n\nTikTok: turn on Restricted Mode in TikTok → Profile → Settings → Family Pairing.</string>
     <string name="privacy">GUARDIAN only sees the names of the websites requested, not their content. Names are checked by Cloudflare for Families; GUARDIAN stores nothing.</string>
 </resources>

@@ -25,6 +25,8 @@ class MainActivity : Activity() {
     private lateinit var counters: TextView
     private lateinit var privateDnsWarning: TextView
     private lateinit var toggle: Button
+    private lateinit var checkButton: Button
+    private lateinit var checkResult: TextView
 
     private val handler = Handler(Looper.getMainLooper())
     private val refresher = object : Runnable {
@@ -42,6 +44,9 @@ class MainActivity : Activity() {
         privateDnsWarning = findViewById(R.id.private_dns_warning)
         toggle = findViewById(R.id.toggle)
         toggle.setOnClickListener { onToggle() }
+        checkButton = findViewById(R.id.check)
+        checkResult = findViewById(R.id.check_result)
+        checkButton.setOnClickListener { onCheck() }
     }
 
     override fun onResume() {
@@ -76,6 +81,33 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Interroge le DNS comme le ferait une appli, et montre si le filtrage agit. */
+    private fun onCheck() {
+        checkButton.isEnabled = false
+        checkResult.visibility = View.VISIBLE
+        checkResult.setText(R.string.check_running)
+        Thread {
+            val youtube = ProtectionCheck.youtube()
+            val google = ProtectionCheck.google()
+            runOnUiThread {
+                checkButton.isEnabled = true
+                checkResult.text = listOf(
+                    line(R.string.check_youtube, youtube),
+                    line(R.string.check_google, google),
+                ).joinToString("\n")
+            }
+        }.start()
+    }
+
+    private fun line(serviceName: Int, result: CheckResult): String {
+        val verdict = when (result) {
+            CheckResult.PROTECTED -> R.string.check_protected
+            CheckResult.NOT_PROTECTED -> R.string.check_not_protected
+            CheckResult.UNKNOWN -> R.string.check_unknown
+        }
+        return getString(serviceName) + " : " + getString(verdict)
+    }
+
     private fun serviceIntent(action: String) =
         Intent(this, GuardianVpnService::class.java).setAction(action)
 
@@ -84,13 +116,16 @@ class MainActivity : Activity() {
         status.setText(if (running) R.string.status_on else R.string.status_off)
         status.setTextColor(if (running) 0xFF1B7F3A.toInt() else 0xFFB3261E.toInt())
         toggle.setText(if (running) R.string.action_stop else R.string.action_start)
-        counters.visibility = if (running) View.VISIBLE else View.GONE
-        counters.text = getString(
-            R.string.counters,
-            GuardianVpnService.queries.get(),
-            GuardianVpnService.rewritten.get(),
-            GuardianVpnService.blocked.get(),
-        )
+        counters.text = if (running) {
+            getString(
+                R.string.counters,
+                GuardianVpnService.queries.get(),
+                GuardianVpnService.rewritten.get(),
+                GuardianVpnService.blocked.get(),
+            )
+        } else {
+            getString(R.string.counters_off)
+        }
         privateDnsWarning.visibility = if (isStrictPrivateDnsOn()) View.VISIBLE else View.GONE
     }
 
