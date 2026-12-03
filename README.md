@@ -6,13 +6,17 @@ Le plan de référence est [docs/plan-80-pourcent.md](docs/plan-80-pourcent.md).
 
 ## Organisation du dépôt
 
+## Équipe
+
+**ONGUENE Tedy — chef de projet, responsable produit et données.** Il pilote GUARDIAN de bout en bout : il fixe les priorités, valide chaque version avant qu'elle parte chez les familles, est garant des données et des consentements, et porte la relation avec le juriste, les écoles et les partenaires.
+
 | Dossier | Contenu | Responsable |
 |---|---|---|
 | [android/](android/) | Appli Android de l'enfant et du parent (Kotlin) : VPN local et DNS, service d'accessibilité, écran de blocage, approbation à distance | NOUPET Deric |
-| [ml/](ml/) | Modèles d'IA : classifieur de texte FR/EN, modèle nudité distillé vers LiteRT, détection d'âge par les gestes | KANA Jason |
-| [dashboard/](dashboard/) | Tableau de bord web du parent et des écoles (React + Vite + Supabase). Le paiement MoMo et Orange Money passera par ici | à répartir |
-| [supabase/](supabase/) | Serveur partagé par l'appli et le tableau de bord : migrations de la base, fonctions | à répartir |
-| [docs/](docs/) | Plan, protocole de la bêta, consentements, pitch, documents de référence | ONGUENE Tedy |
+| [ml/](ml/) | IA de filtrage : texte FR/EN, images (modèle nudité distillé vers LiteRT) | KANA Jason |
+| [ml/](ml/) | IA comportementale : reconnaître un enfant d'un parent par sa façon de toucher l'écran | NGUETCHOU Ivana |
+| [dashboard/](dashboard/), [supabase/](supabase/) | Tableau de bord du parent et des écoles, serveur partagé, paiement MoMo et Orange Money | ONGUENE Tedy |
+| [docs/](docs/) | Plan, bêta, consentements, pitch, juriste, écoles, données | ONGUENE Tedy |
 
 ## Calendrier
 
