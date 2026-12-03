@@ -2,10 +2,12 @@ package cm.guardian.app.a11y
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import cm.guardian.app.R
@@ -29,31 +31,46 @@ class BlockOverlay(private val context: Context, private val onLeave: (BlockReas
     fun show(reason: BlockReason) {
         if (shownReason == reason) return
         hide()
+        val shield = ImageView(context).apply {
+            setImageResource(R.drawable.ic_shield_logo)
+            contentDescription = null
+        }
         val title = TextView(context).apply {
             setText(if (reason == BlockReason.CONTENT) R.string.block_content_title else R.string.block_setting_title)
             setTextColor(0xFFFFFFFF.toInt())
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             gravity = Gravity.CENTER
+            setPadding(0, dp(24), 0, 0)
         }
         val message = TextView(context).apply {
             setText(if (reason == BlockReason.CONTENT) R.string.block_content_message else R.string.block_setting_message)
-            setTextColor(0xFFE5E7EB.toInt())
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextColor(context.getColor(R.color.on_dark_2))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            setLineSpacing(0f, 1.25f)
             gravity = Gravity.CENTER
-            setPadding(0, dp(16), 0, dp(24))
+            setPadding(0, dp(12), 0, dp(32))
         }
         val leave = Button(context).apply {
             setText(if (reason == BlockReason.CONTENT) R.string.block_back else R.string.block_leave)
             setOnClickListener { onLeave(reason) }
+            setBackgroundResource(R.drawable.bg_btn_green)
+            setTextColor(0xFFFFFFFF.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            isAllCaps = false
+            stateListAnimator = null
+            minHeight = dp(56)
+            setPadding(dp(28), 0, dp(28), 0)
         }
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(0xF2111827.toInt())
-            setPadding(dp(32), dp(32), dp(32), dp(32))
-            addView(title)
-            addView(message)
-            addView(leave)
+            setBackgroundColor(0xF714213D.toInt())
+            setPadding(dp(36), dp(36), dp(36), dp(36))
+            addView(shield, LinearLayout.LayoutParams(dp(88), dp(88)))
+            addView(title, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            addView(message, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            addView(leave, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,

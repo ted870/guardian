@@ -18,6 +18,7 @@ import android.text.format.DateFormat
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -72,6 +73,9 @@ class MainActivity : Activity() {
     private val syncing = AtomicBoolean(false)
 
     private lateinit var status: TextView
+    private lateinit var statusDetail: TextView
+    private lateinit var statusIcon: ImageView
+    private var shownRunning: Boolean? = null
     private lateinit var counters: TextView
     private lateinit var screenStatus: TextView
     private lateinit var privateDnsWarning: TextView
@@ -101,6 +105,8 @@ class MainActivity : Activity() {
         remote = RemoteStore(this)
 
         status = findViewById(R.id.status)
+        statusDetail = findViewById(R.id.status_detail)
+        statusIcon = findViewById(R.id.status_icon)
         counters = findViewById(R.id.counters)
         screenStatus = findViewById(R.id.screen_status)
         privateDnsWarning = findViewById(R.id.private_dns_warning)
@@ -527,9 +533,16 @@ class MainActivity : Activity() {
 
     private fun render() {
         val running = GuardianVpnService.isRunning
-        status.setText(if (running) R.string.status_on else R.string.status_off)
-        status.setTextColor(if (running) 0xFF1B7F3A.toInt() else 0xFFB3261E.toInt())
-        toggle.setText(if (running) R.string.action_stop else R.string.action_start)
+        if (shownRunning != running) {
+            // En-tête : grand rond vert (protégé) ou rouge (non protégé).
+            shownRunning = running
+            status.setText(if (running) R.string.status_on else R.string.status_off)
+            statusDetail.setText(if (running) R.string.status_on_detail else R.string.status_off_detail)
+            statusIcon.setImageResource(if (running) R.drawable.ic_check else R.drawable.ic_alert)
+            statusIcon.setBackgroundResource(if (running) R.drawable.bg_status_on else R.drawable.bg_status_off)
+            toggle.setText(if (running) R.string.action_stop else R.string.action_start)
+            toggle.setBackgroundResource(if (running) R.drawable.bg_btn_on_dark else R.drawable.bg_btn_green)
+        }
         counters.text = if (running) {
             getString(
                 R.string.counters,
@@ -546,7 +559,7 @@ class MainActivity : Activity() {
         } else {
             getString(R.string.screen_off)
         }
-        screenStatus.setTextColor(if (screenOn) 0xFF1B7F3A.toInt() else 0xFFB3261E.toInt())
+        screenStatus.setTextColor(getColor(if (screenOn) R.color.green else R.color.red))
         privateDnsWarning.visibility = if (isStrictPrivateDnsOn()) View.VISIBLE else View.GONE
 
         val cutAt = events.lastCutAt

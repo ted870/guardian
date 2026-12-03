@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Couleurs de GUARDIAN, les mêmes que l'espace parent web. -->
+    <color name="navy">#FF14213D</color>
+    <color name="navy_2">#FF1F3260</color>
+    <color name="green">#FF1F9D48</color>
+    <color name="green_bright">#FF2DC653</color>
+    <color name="green_soft">#FFE7F7EC</color>
+    <color name="red">#FFC62F3B</color>
+    <color name="red_soft">#FFFDECEE</color>
+    <color name="amber_soft">#FFFFF4E0</color>
+    <color name="ink">#FF111827</color>
+    <color name="ink_2">#FF4B5563</color>
+    <color name="ink_3">#FF6B7280</color>
+    <color name="line">#FFE6E9F0</color>
+    <color name="bg">#FFF4F6FB</color>
+    <color name="soft">#FFF1F4F9</color>
+    <color name="on_dark_2">#FFC7D2FE</color>
+</resources>
