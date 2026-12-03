@@ -53,3 +53,6 @@ supabase/.branches/
 *.njsproj
 *.sln
 *.sw?
+
+# Serveur (server/) : base locale de wrangler dev
+.wrangler/

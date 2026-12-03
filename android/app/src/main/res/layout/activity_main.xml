@@ -82,6 +82,52 @@
             android:textColor="#7A1A12"
             android:visibility="gone" />
 
+        <!-- Demander à mon parent (téléphone relié à l'espace parent) -->
+        <LinearLayout
+            android:id="@+id/ask_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="@string/ask_title"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/ask_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="#F1F4F9"
+                android:lineSpacingMultiplier="1.2"
+                android:padding="12dp"
+                android:textColor="#1F2937"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/ask_parent_mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="@string/ask_parent_mode"
+                android:textSize="17sp" />
+
+            <Button
+                android:id="@+id/ask_site"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="@string/ask_site"
+                android:textSize="17sp" />
+        </LinearLayout>
+
         <!-- Mode Parent -->
         <TextView
             android:layout_width="match_parent"
@@ -114,6 +160,26 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:visibility="gone">
+
+            <TextView
+                android:id="@+id/link_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="#F1F4F9"
+                android:lineSpacingMultiplier="1.2"
+                android:padding="12dp"
+                android:textColor="#1F2937"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/link_parent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="@string/link_button"
+                android:textSize="17sp" />
 
             <Button
                 android:id="@+id/screen_setup"
