@@ -1,6 +1,43 @@
 # GUARDIAN — Appli Android
 
-Responsable : NOUPET Deric. Le projet Kotlin (Gradle) sera créé dans ce dossier.
+Responsable : NOUPET Deric. Projet Kotlin, sans bibliothèque externe. Il vise Android 8 et plus ; la couche 3 exigera Android 11.
+
+## Où en est-on
+
+**Couche 1 (DNS) : faite, à tester sur téléphone.** Le code est dans `app/src/main/java/cm/guardian/app/` :
+
+| Fichier | Rôle |
+|---|---|
+| `vpn/GuardianVpnService.kt` | VPN local qui ne transporte que le DNS. Les autres connexions ne passent pas par lui. |
+| `dns/FilterPolicy.kt` | Les règles : YouTube restreint, SafeSearch Google, Bing et DuckDuckGo, blocage des DNS chiffrés qui contourneraient le filtre. |
+| `dns/Dns.kt`, `net/Ipv4.kt` | Lecture et fabrication des paquets et des messages DNS. |
+| `MainActivity.kt` | Écran : activer ou désactiver, compteurs, alerte si le « DNS privé » d'Android contourne le filtre. |
+
+Les sites pour adultes et les logiciels malveillants sont bloqués par le serveur amont **Cloudflare for Families** (`1.1.1.3`, `1.0.0.3`).
+
+## Compiler sans rien installer
+
+Chaque push qui touche `android/` lance la compilation sur GitHub (onglet **Actions**, flux « Android ») :
+
+1. Les tests automatiques passent en premier.
+2. Le fichier **`guardian-apk`** est ensuite disponible en bas de la page de l'exécution. C'est un zip qui contient `app-debug.apk`.
+3. Sur le téléphone, ouvrir ce zip, installer l'APK et accepter « installer des applis inconnues » pour le navigateur ou le gestionnaire de fichiers.
+
+Avec Android Studio ou les outils en ligne de commande, `gradle testDebugUnitTest assembleDebug` dans ce dossier fait la même chose.
+
+## Tester la couche 1
+
+1. Ouvrir GUARDIAN → **Activer la protection** → accepter la demande de VPN. Une clé apparaît dans la barre d'état.
+2. **YouTube (appli)** : les commentaires sont masqués et une recherche sensible ne donne rien. Le mode restreint est alors actif. Il faut parfois fermer YouTube complètement et le rouvrir.
+3. **Google (navigateur)** : une recherche d'images sensibles ne doit rien montrer d'explicite.
+4. **Site pour adultes** : la page ne doit pas s'ouvrir.
+5. Les compteurs de l'écran GUARDIAN augmentent.
+6. **Désactiver la protection** : tout redevient normal.
+
+Limites connues :
+
+- Le **DNS privé** d'Android réglé sur un nom de serveur contourne le filtre. L'écran affiche alors une alerte.
+- L'enfant peut encore couper le VPN. Le verrouillage (VPN toujours activé, mode Parent avec PIN) vient avec l'approbation parent.
 
 ## Périmètre du 19 avril 2027
 
