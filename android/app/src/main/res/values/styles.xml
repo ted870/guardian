@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Carte blanche arrondie qui regroupe une section de l'écran. -->
-    <style name="Guardian.Card">
+    <style name="Guardian.Card" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">14dp</item>
@@ -10,7 +10,7 @@
         <item name="android:padding">20dp</item>
     </style>
 
-    <style name="Guardian.SectionTitle">
+    <style name="Guardian.SectionTitle" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:drawablePadding">12dp</item>
@@ -21,7 +21,7 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Guardian.Body">
+    <style name="Guardian.Body" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">10dp</item>
@@ -38,7 +38,7 @@
         <item name="android:textColor">@color/ink</item>
     </style>
 
-    <style name="Guardian.Button">
+    <style name="Guardian.Button" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">10dp</item>
