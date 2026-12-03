@@ -27,6 +27,13 @@
             android:textColor="#1F2937"
             android:textSize="15sp" />
 
+        <TextView
+            android:id="@+id/screen_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="14sp" />
+
         <Button
             android:id="@+id/toggle"
             android:layout_width="match_parent"
@@ -107,6 +114,15 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:visibility="gone">
+
+            <Button
+                android:id="@+id/screen_setup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="@string/screen_button"
+                android:textSize="17sp" />
 
             <Button
                 android:id="@+id/always_on"
