@@ -1,6 +1,7 @@
 package cm.guardian.app
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.VpnService
@@ -8,12 +9,27 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
+import android.text.InputType
+import android.text.format.DateFormat
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
+import cm.guardian.app.parent.ParentPin
+import cm.guardian.app.parent.ParentSession
+import cm.guardian.app.parent.PinCheck
+import cm.guardian.app.parent.PinHash
+import cm.guardian.app.parent.ProtectionEvents
 import cm.guardian.app.vpn.GuardianVpnService
+import java.util.Date
 
-/** Écran principal : activer ou couper la protection, voir ce qu'elle a fait. */
+/**
+ * Écran principal. Activer la protection est libre ; la couper, changer le code
+ * ou les réglages demande le mode Parent, ouvert par le code parent.
+ */
 class MainActivity : Activity() {
 
     companion object {
@@ -21,12 +37,20 @@ class MainActivity : Activity() {
         private const val REFRESH_MS = 1000L
     }
 
+    private lateinit var pin: ParentPin
+    private lateinit var events: ProtectionEvents
+
     private lateinit var status: TextView
     private lateinit var counters: TextView
     private lateinit var privateDnsWarning: TextView
     private lateinit var toggle: Button
     private lateinit var checkButton: Button
     private lateinit var checkResult: TextView
+    private lateinit var cutWarning: TextView
+    private lateinit var parentStatus: TextView
+    private lateinit var parentOpen: Button
+    private lateinit var parentPanel: LinearLayout
+    private lateinit var alwaysOnStatus: TextView
 
     private val handler = Handler(Looper.getMainLooper())
     private val refresher = object : Runnable {
@@ -39,14 +63,30 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        pin = ParentPin(this)
+        events = ProtectionEvents(this)
+
         status = findViewById(R.id.status)
         counters = findViewById(R.id.counters)
         privateDnsWarning = findViewById(R.id.private_dns_warning)
         toggle = findViewById(R.id.toggle)
-        toggle.setOnClickListener { onToggle() }
         checkButton = findViewById(R.id.check)
         checkResult = findViewById(R.id.check_result)
+        cutWarning = findViewById(R.id.cut_warning)
+        parentStatus = findViewById(R.id.parent_status)
+        parentOpen = findViewById(R.id.parent_open)
+        parentPanel = findViewById(R.id.parent_panel)
+        alwaysOnStatus = findViewById(R.id.always_on_status)
+
+        toggle.setOnClickListener { onToggle() }
         checkButton.setOnClickListener { onCheck() }
+        parentOpen.setOnClickListener { askPin { render() } }
+        findViewById<Button>(R.id.change_pin).setOnClickListener { createPin(R.string.pin_change_title) {} }
+        findViewById<Button>(R.id.always_on).setOnClickListener { showAlwaysOnGuide() }
+        findViewById<Button>(R.id.parent_close).setOnClickListener {
+            ParentSession.close()
+            render()
+        }
     }
 
     override fun onResume() {
@@ -59,18 +99,29 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
+    // --- Protection -------------------------------------------------------
+
     private fun onToggle() {
-        if (GuardianVpnService.isRunning) {
-            startService(serviceIntent(GuardianVpnService.ACTION_STOP))
-        } else {
-            // Android demande une fois l'accord de l'utilisateur pour créer un VPN.
-            val consent = VpnService.prepare(this)
-            if (consent != null) {
-                startActivityForResult(consent, REQUEST_VPN)
-            } else {
-                startService(serviceIntent(GuardianVpnService.ACTION_START))
-            }
+        when {
+            GuardianVpnService.isRunning -> requireParent { stopProtection() }
+            !pin.isSet -> createPin(R.string.pin_create_title) { startProtection() }
+            else -> startProtection()
         }
+    }
+
+    private fun startProtection() {
+        // Android demande une fois l'accord de l'utilisateur pour créer un VPN.
+        val consent = VpnService.prepare(this)
+        if (consent != null) {
+            startActivityForResult(consent, REQUEST_VPN)
+        } else {
+            startService(serviceIntent(GuardianVpnService.ACTION_START))
+        }
+        handler.postDelayed({ render() }, 300)
+    }
+
+    private fun stopProtection() {
+        startService(serviceIntent(GuardianVpnService.ACTION_STOP))
         handler.postDelayed({ render() }, 300)
     }
 
@@ -80,6 +131,9 @@ class MainActivity : Activity() {
             startService(serviceIntent(GuardianVpnService.ACTION_START))
         }
     }
+
+    private fun serviceIntent(action: String) =
+        Intent(this, GuardianVpnService::class.java).setAction(action)
 
     /** Interroge le DNS comme le ferait une appli, et montre si le filtrage agit. */
     private fun onCheck() {
@@ -92,14 +146,14 @@ class MainActivity : Activity() {
             runOnUiThread {
                 checkButton.isEnabled = true
                 checkResult.text = listOf(
-                    line(R.string.check_youtube, youtube),
-                    line(R.string.check_google, google),
+                    checkLine(R.string.check_youtube, youtube),
+                    checkLine(R.string.check_google, google),
                 ).joinToString("\n")
             }
         }.start()
     }
 
-    private fun line(serviceName: Int, result: CheckResult): String {
+    private fun checkLine(serviceName: Int, result: CheckResult): String {
         val verdict = when (result) {
             CheckResult.PROTECTED -> R.string.check_protected
             CheckResult.NOT_PROTECTED -> R.string.check_not_protected
@@ -108,8 +162,95 @@ class MainActivity : Activity() {
         return getString(serviceName) + " : " + getString(verdict)
     }
 
-    private fun serviceIntent(action: String) =
-        Intent(this, GuardianVpnService::class.java).setAction(action)
+    // --- Mode Parent ------------------------------------------------------
+
+    /** Exécute [action] si le mode Parent est ouvert, sinon demande d'abord le code. */
+    private fun requireParent(action: () -> Unit) {
+        if (ParentSession.isOpen || !pin.isSet) action() else askPin(action)
+    }
+
+    private fun askPin(onSuccess: () -> Unit) {
+        if (!pin.isSet) {
+            createPin(R.string.pin_create_title, onSuccess)
+            return
+        }
+        val field = pinField(R.string.pin_hint)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.pin_enter_title)
+            .setView(wrap(field))
+            .setPositiveButton(R.string.ok) { _, _ ->
+                when (val result = pin.check(field.text.toString())) {
+                    PinCheck.Correct -> {
+                        ParentSession.open()
+                        onSuccess()
+                        render()
+                    }
+                    is PinCheck.Wrong -> toast(getString(R.string.pin_wrong, result.attemptsLeft))
+                    is PinCheck.Locked -> toast(getString(R.string.pin_locked, result.secondsLeft))
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** Création ou changement du code parent : deux saisies identiques de 4 à 8 chiffres. */
+    private fun createPin(title: Int, onSuccess: () -> Unit) {
+        val first = pinField(R.string.pin_new_hint)
+        val second = pinField(R.string.pin_confirm_hint)
+        val fields = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(first)
+            addView(second)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(R.string.pin_create_message)
+            .setView(wrap(fields))
+            .setPositiveButton(R.string.ok) { _, _ ->
+                val code = first.text.toString()
+                when {
+                    !PinHash.isValid(code) -> toast(getString(R.string.pin_invalid))
+                    code != second.text.toString() -> toast(getString(R.string.pin_mismatch))
+                    else -> {
+                        pin.set(code)
+                        ParentSession.open()
+                        toast(getString(R.string.pin_saved))
+                        onSuccess()
+                        render()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showAlwaysOnGuide() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.always_on_title)
+            .setMessage(R.string.always_on_guide)
+            .setPositiveButton(R.string.always_on_open_settings) { _, _ ->
+                startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun pinField(hint: Int) = EditText(this).apply {
+        setHint(hint)
+        inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+    }
+
+    private fun wrap(view: View): View {
+        val padding = (20 * resources.displayMetrics.density).toInt()
+        return LinearLayout(this).apply {
+            setPadding(padding, padding / 2, padding, 0)
+            addView(view, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
+    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+
+    // --- Affichage --------------------------------------------------------
 
     private fun render() {
         val running = GuardianVpnService.isRunning
@@ -127,6 +268,39 @@ class MainActivity : Activity() {
             getString(R.string.counters_off)
         }
         privateDnsWarning.visibility = if (isStrictPrivateDnsOn()) View.VISIBLE else View.GONE
+
+        val cutAt = events.lastCutAt
+        cutWarning.visibility = if (cutAt != null) View.VISIBLE else View.GONE
+        if (cutAt != null) {
+            val date = Date(cutAt)
+            cutWarning.text = getString(
+                R.string.cut_warning,
+                DateFormat.getDateFormat(this).format(date),
+                DateFormat.getTimeFormat(this).format(date),
+            )
+        }
+
+        val parentMode = ParentSession.isOpen
+        parentOpen.visibility = if (parentMode) View.GONE else View.VISIBLE
+        parentPanel.visibility = if (parentMode) View.VISIBLE else View.GONE
+        parentStatus.text = when {
+            !pin.isSet -> getString(R.string.parent_no_pin)
+            parentMode -> getString(R.string.parent_open_for, ParentSession.minutesLeft)
+            else -> getString(R.string.parent_closed)
+        }
+        if (parentMode) {
+            // Le parent a vu l'alerte de coupure : elle disparaît.
+            if (cutAt != null) events.acknowledge()
+            alwaysOnStatus.text = alwaysOnText(running)
+        }
+    }
+
+    private fun alwaysOnText(running: Boolean): String = when {
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q -> getString(R.string.always_on_unknown)
+        !running -> getString(R.string.always_on_needs_running)
+        GuardianVpnService.lockdownEnabled == true -> getString(R.string.always_on_lockdown_warning)
+        GuardianVpnService.alwaysOnEnabled == true -> getString(R.string.always_on_yes)
+        else -> getString(R.string.always_on_no)
     }
 
     /**
