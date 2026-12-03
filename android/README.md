@@ -4,14 +4,23 @@ Responsable : NOUPET Deric. Projet Kotlin, sans bibliothèque externe. Il vise A
 
 ## Où en est-on
 
-**Couche 1 (DNS) : faite, à tester sur téléphone.** Le code est dans `app/src/main/java/cm/guardian/app/` :
+| Brique | État |
+|---|---|
+| Couche 1 (DNS) | Faite, testée sur Samsung A16 (v0.2.0) |
+| Code parent, mode Parent, VPN toujours activé, alerte de coupure | Faits, testés (v0.2.0) |
+| Couche 2 (texte à l'écran) et protection contre la désinstallation | Écrite (v0.3.0), à tester |
+
+Le code est dans `app/src/main/java/cm/guardian/app/` :
 
 | Fichier | Rôle |
 |---|---|
 | `vpn/GuardianVpnService.kt` | VPN local qui ne transporte que le DNS. Les autres connexions ne passent pas par lui. |
 | `dns/FilterPolicy.kt` | Les règles : YouTube restreint, SafeSearch Google, Bing et DuckDuckGo, blocage des DNS chiffrés qui contourneraient le filtre. |
 | `dns/Dns.kt`, `net/Ipv4.kt` | Lecture et fabrication des paquets et des messages DNS. |
-| `MainActivity.kt` | Écran : activer ou désactiver, compteurs, alerte si le « DNS privé » d'Android contourne le filtre. |
+| `parent/` | Code parent (empreinte PBKDF2), mode Parent de 5 minutes, journal des coupures. |
+| `a11y/GuardianAccessibilityService.kt` | Couche 2 : lit le texte de l'écran, masque les contenus explicites, protège les réglages qui concernent GUARDIAN. |
+| `text/TextFilter.kt`, `text/Lexicon.kt` | Classifieur de départ : lexique pondéré FR/EN, partie camerounaise à valider. |
+| `MainActivity.kt` | Écran : activer ou désactiver, compteurs, vérification, mode Parent. |
 
 Les sites pour adultes et les logiciels malveillants sont bloqués par le serveur amont **Cloudflare for Families** (`1.1.1.3`, `1.0.0.3`).
 
