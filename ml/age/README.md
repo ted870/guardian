@@ -43,6 +43,19 @@ Une ligne par point de toucher ou par événement de tâche, triées par `t_ms`.
 
 Les colonnes de toucher sont vides sur les lignes d'événement de tâche, et inversement.
 
+Un geste, du doigt posé (`down`) au doigt levé (`up`), porte le numéro de l'exercice où il a commencé. **Fichiers de la version 0.4.0 :** la fin de chaque glissement est notée dans l'exercice de code suivant, sans `down`. Pour les corriger, rattachez au glissement précédent tout point d'un exercice de code qui précède son premier `down`.
+
+## Ce que montre la première séance d'essai (P01, Samsung A16)
+
+Séance du 3 décembre 2026 : 20 exercices en 2 minutes, environ 5 600 lignes, 900 Ko.
+
+- **Fréquence :** un point toutes les 6 ms environ. C'est assez fin pour mesurer la vitesse et l'accélération des glissements.
+- **Pression :** toujours `1.0`. Ce téléphone ne mesure pas la pression : la colonne est inutile sur ce modèle.
+- **Taille du contact :** `touch_major_px` va de 3 à 9, `size` de 0,010 à 0,028. Ce ne sont pas de vrais pixels mais une échelle propre à Samsung. La valeur reste utile pour comparer des personnes **sur le même modèle de téléphone**.
+- **Ce qui marche :** les positions, les durées de toucher, le rythme entre les touches, les erreurs (`code_error`, `⌫`) et les glissements ratés (un `up` sans `swipe_done`).
+
+Conséquence pour la collecte : faites passer parents et enfants **sur les mêmes téléphones**, et notez leur modèle.
+
 ## Caractéristiques suggérées
 
 - **Par toucher** (`down` → `up`) : durée, pression et taille moyennes et maximales, déplacement pendant le contact, axes de contact convertis en dp (`touch_major_px / density`).
