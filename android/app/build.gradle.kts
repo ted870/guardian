@@ -12,8 +12,21 @@ android {
         // Android 8 et plus pour la couche 1. La couche 3 (images) exigera Android 11.
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
+    }
+
+    signingConfigs {
+        // Clé de TEST partagée par l'équipe et par GitHub Actions : chaque APK de test
+        // se met à jour par-dessus le précédent. Elle n'est pas secrète et ne doit
+        // jamais servir pour le Play Store, qui aura sa propre clé, hors du dépôt.
+        getByName("debug") {
+            storeFile = file("REMOVED")
+            storeType = "PKCS12"
+            storePassword = "REDACTED"
+            keyAlias = "guardian"
+            keyPassword = "REDACTED"
+        }
     }
 
     buildTypes {

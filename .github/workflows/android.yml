@@ -39,14 +39,6 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
-      # Même clé de signature d'un essai à l'autre : l'APK se met à jour
-      # sans désinstaller l'ancien.
-      - name: Clé de signature de test
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: guardian-debug-keystore
-
       - name: Tests et compilation
         run: gradle --no-daemon testDebugUnitTest assembleDebug
 
