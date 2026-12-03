@@ -147,4 +147,8 @@
     <string name="what_it_does_title">Ce que fait GUARDIAN</string>
     <string name="what_it_does">• Bloque les sites pour adultes et les sites malveillants.\n• Force le mode restreint de YouTube, dans l\'appli comme dans le navigateur.\n• Force la recherche protégée de Google, Bing et DuckDuckGo.\n• Empêche les navigateurs de contourner le filtrage par un DNS chiffré.\n\nAprès l\'activation, fermez puis rouvrez Chrome et YouTube pour qu\'ils en tiennent compte.\n\nTikTok : activez le mode restreint dans TikTok → Profil → Paramètres → Synchronisation familiale.</string>
     <string name="privacy">GUARDIAN ne voit que le nom des sites demandés, pas leur contenu. Les noms sont vérifiés par Cloudflare for Families ; rien n\'est enregistré par GUARDIAN.</string>
+    <string name="status_on_detail">Les sites pour adultes et les contournements sont bloqués sur ce téléphone.</string>
+    <string name="status_off_detail">Ce téléphone n’est pas protégé pour l’instant.</string>
+    <string name="activity_title">Activité de la protection</string>
+    <string name="footer">GUARDIAN · contrôle parental conçu au Cameroun</string>
 </resources>

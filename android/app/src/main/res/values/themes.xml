@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.Guardian" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/navy</item>
+        <item name="android:colorPrimaryDark">@color/navy</item>
+        <item name="android:colorAccent">@color/navy_2</item>
+        <item name="android:statusBarColor">@color/navy</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:alertDialogTheme">@style/Theme.Guardian.Dialog</item>
+    </style>
+
+    <!-- Écran principal : en-tête bleu nuit, pas de barre d'action. -->
+    <style name="Theme.Guardian" parent="Base.Theme.Guardian" />
+
+    <style name="Theme.Guardian.Dialog" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/navy_2</item>
+    </style>
+
+    <!-- Écrans secondaires (collecte des gestes) : barre d'action aux couleurs de GUARDIAN. -->
+    <style name="Theme.Guardian.WithActionBar" parent="android:Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">@color/navy</item>
+        <item name="android:colorPrimaryDark">@color/navy</item>
+        <item name="android:colorAccent">@color/green</item>
+        <item name="android:alertDialogTheme">@style/Theme.Guardian.Dialog</item>
+    </style>
+</resources>
