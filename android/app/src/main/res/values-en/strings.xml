@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_on">Protection on</string>
+    <string name="status_off">Protection off</string>
+    <string name="action_start">Turn on protection</string>
+    <string name="action_stop">Turn off protection</string>
+    <string name="counters">%1$d requests · %2$d switched to safe mode · %3$d bypasses blocked</string>
+    <string name="private_dns_warning">This phone\'s “Private DNS” bypasses GUARDIAN. Turn it off: Settings → Connections → More connection settings → Private DNS → Off (or Automatic).</string>
+    <string name="what_it_does_title">What GUARDIAN does</string>
+    <string name="what_it_does">• Blocks adult and malicious websites.\n• Forces YouTube Restricted Mode, in the app and in the browser.\n• Forces SafeSearch on Google, Bing and DuckDuckGo.\n• Stops browsers from bypassing the filter with encrypted DNS.\n\nTikTok: turn on Restricted Mode in TikTok → Profile → Settings → Family Pairing.</string>
+    <string name="privacy">GUARDIAN only sees the names of the websites requested, not their content. Names are checked by Cloudflare for Families; GUARDIAN stores nothing.</string>
+</resources>
