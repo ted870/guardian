@@ -15,7 +15,8 @@ Le plan de référence est [docs/plan-80-pourcent.md](docs/plan-80-pourcent.md).
 | [android/](android/) | Appli Android de l'enfant et du parent (Kotlin) : VPN local et DNS, service d'accessibilité, écran de blocage, approbation à distance | NOUPET Deric |
 | [ml/](ml/) | IA de filtrage : texte FR/EN, images (modèle nudité distillé vers LiteRT) | KANA Jason |
 | [ml/](ml/) | IA comportementale : reconnaître un enfant d'un parent par sa façon de toucher l'écran | NGUETCHOU Ivana |
-| [dashboard/](dashboard/), [supabase/](supabase/) | Tableau de bord du parent et des écoles, serveur partagé, paiement MoMo et Orange Money | ONGUENE Tedy |
+| [server/](server/) | Espace parent web et serveur d'approbation à distance (Cloudflare Workers + D1) : l'enfant demande, le parent accepte ou refuse depuis son téléphone, avec son empreinte | ONGUENE Tedy |
+| [dashboard/](dashboard/), [supabase/](supabase/) | Ancien prototype Bolt du tableau de bord (écoles, paiement MoMo et Orange Money à reprendre) | ONGUENE Tedy |
 | [docs/](docs/) | Plan, bêta, consentements, pitch, juriste, écoles, données | ONGUENE Tedy |
 
 ## Calendrier
@@ -27,6 +28,8 @@ Le plan de référence est [docs/plan-80-pourcent.md](docs/plan-80-pourcent.md).
 | 15 septembre 2027 | Mise en production, après validation des déclarations Google Play |
 
 ## État actuel
+
+L'**approbation à distance** fonctionne de bout en bout : appli Android 0.5.0 et espace parent dans `server/`. Le scénario de démonstration est dans [server/README.md](server/README.md).
 
 Le contenu de `dashboard/` et `supabase/` est le **prototype généré avec Bolt**. Il sert de point de départ, mais il contient encore des éléments à retirer avant la bêta :
 

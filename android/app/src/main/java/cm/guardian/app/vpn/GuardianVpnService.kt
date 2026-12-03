@@ -16,9 +16,12 @@ import cm.guardian.app.dns.Decision
 import cm.guardian.app.dns.Dns
 import cm.guardian.app.dns.DnsQuestion
 import cm.guardian.app.dns.FilterPolicy
+import cm.guardian.app.dns.SiteAllowList
 import cm.guardian.app.net.Ipv4
 import cm.guardian.app.net.UdpPacket
 import cm.guardian.app.parent.ProtectionEvents
+import cm.guardian.app.remote.RemoteStore
+import cm.guardian.app.remote.RemoteSync
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
@@ -28,6 +31,8 @@ import java.net.InetAddress
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -54,6 +59,12 @@ class GuardianVpnService : VpnService() {
         /** Cloudflare for Families : bloque les sites pour adultes et les logiciels malveillants. */
         private val UPSTREAM_SERVERS = listOf("1.1.1.3", "1.0.0.3")
 
+        /** DNS Cloudflare sans filtrage, utilisé seulement pour les sites débloqués par le parent. */
+        private val UNFILTERED_SERVERS = listOf("1.1.1.1", "1.0.0.1")
+
+        /** Fréquence des nouvelles envoyées à l'espace parent (et des réponses reçues). */
+        private const val SYNC_EVERY_MINUTES = 5L
+
         @Volatile
         var isRunning = false
             private set
@@ -77,6 +88,7 @@ class GuardianVpnService : VpnService() {
     private var tunnel: ParcelFileDescriptor? = null
     private var reader: Thread? = null
     private var workers: ExecutorService? = null
+    private var syncer: ScheduledExecutorService? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -93,6 +105,9 @@ class GuardianVpnService : VpnService() {
     override fun onRevoke() {
         ProtectionEvents(this).recordCut()
         stopVpn()
+        // Prévenir le parent tout de suite, si le téléphone est relié.
+        val context = applicationContext
+        Thread({ syncQuietly(context) }, "guardian-cut").start()
         stopSelf()
     }
 
@@ -133,7 +148,21 @@ class GuardianVpnService : VpnService() {
             lockdownEnabled = isLockdownEnabled
         }
         reader = Thread({ readLoop(established) }, "guardian-dns").also { it.start() }
+        val context = applicationContext
+        syncer = Executors.newSingleThreadScheduledExecutor().also {
+            it.scheduleWithFixedDelay({ syncQuietly(context) }, 5, SYNC_EVERY_MINUTES * 60, TimeUnit.SECONDS)
+        }
         Log.i(TAG, "Protection activée")
+    }
+
+    /** Envoie l'état de la protection à l'espace parent et applique ses réponses. */
+    private fun syncQuietly(context: android.content.Context) {
+        if (!RemoteStore(context).isPaired) return
+        try {
+            RemoteSync.sync(context)
+        } catch (e: Exception) {
+            Log.w(TAG, "Espace parent injoignable : ${e.message}")
+        }
     }
 
     @Synchronized
@@ -143,6 +172,8 @@ class GuardianVpnService : VpnService() {
         reader = null
         workers?.shutdownNow()
         workers = null
+        syncer?.shutdownNow()
+        syncer = null
         try {
             tunnel?.close()
         } catch (e: IOException) {
@@ -207,7 +238,8 @@ class GuardianVpnService : VpnService() {
     private fun respond(query: ByteArray): ByteArray? {
         val question = Dns.parseQuery(query) ?: return forward(query)
         return when (val decision = FilterPolicy.decide(question.name)) {
-            Decision.Allow -> forward(query)
+            Decision.Allow ->
+                if (SiteAllowList.isAllowed(this, question.name)) forward(query, UNFILTERED_SERVERS) else forward(query)
             Decision.Block -> {
                 blocked.incrementAndGet()
                 Dns.errorResponse(query, question, Dns.RCODE_NXDOMAIN)
@@ -235,8 +267,8 @@ class GuardianVpnService : VpnService() {
     }
 
     /** Transmet une requête au serveur familial ; essaie le second en cas d'échec. */
-    private fun forward(query: ByteArray): ByteArray? {
-        for (server in UPSTREAM_SERVERS) {
+    private fun forward(query: ByteArray, servers: List<String> = UPSTREAM_SERVERS): ByteArray? {
+        for (server in servers) {
             try {
                 DatagramSocket().use { socket ->
                     // Ce socket ne doit pas repasser par notre propre VPN.

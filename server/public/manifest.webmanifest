@@ -1,0 +1,14 @@
+{
+  "name": "GUARDIAN · Espace parent",
+  "short_name": "GUARDIAN",
+  "description": "Répondez aux demandes de votre enfant depuis votre téléphone.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#14213d",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

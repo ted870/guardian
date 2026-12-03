@@ -10,7 +10,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
+import android.text.InputFilter
 import android.text.InputType
 import android.text.format.DateFormat
 import android.view.View
@@ -20,28 +22,54 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import cm.guardian.app.a11y.GuardianAccessibilityService
+import cm.guardian.app.dns.SiteAllowList
 import cm.guardian.app.gestures.GestureCollectionActivity
 import cm.guardian.app.parent.ParentPin
 import cm.guardian.app.parent.ParentSession
 import cm.guardian.app.parent.PinCheck
 import cm.guardian.app.parent.PinHash
 import cm.guardian.app.parent.ProtectionEvents
+import cm.guardian.app.remote.RemoteApi
+import cm.guardian.app.remote.RemoteException
+import cm.guardian.app.remote.RemoteRequest
+import cm.guardian.app.remote.RemoteStore
+import cm.guardian.app.remote.RemoteSync
+import cm.guardian.app.remote.SyncResult
 import cm.guardian.app.vpn.GuardianVpnService
+import java.io.IOException
 import java.util.Date
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Écran principal. Activer la protection est libre ; la couper, changer le code
- * ou les réglages demande le mode Parent, ouvert par le code parent.
+ * ou les réglages demande le mode Parent, ouvert par le code parent ou, à distance,
+ * par un accord du parent depuis son propre téléphone.
  */
 class MainActivity : Activity() {
 
     companion object {
         private const val REQUEST_VPN = 1
         private const val REFRESH_MS = 1000L
+
+        /** Pendant qu'une demande attend une réponse, on interroge le serveur souvent. */
+        private const val SYNC_WAITING_MS = 3000L
+        private const val SYNC_IDLE_MS = 60_000L
     }
 
     private lateinit var pin: ParentPin
     private lateinit var events: ProtectionEvents
+    private lateinit var remote: RemoteStore
+
+    private lateinit var askPanel: LinearLayout
+    private lateinit var askStatus: TextView
+    private lateinit var linkStatus: TextView
+    private lateinit var linkButton: Button
+
+    /** Demandes récentes de ce téléphone, et leur dernier état connu (pour annoncer les réponses). */
+    private var requests: List<RemoteRequest> = emptyList()
+    private val knownStatuses = HashMap<String, String>()
+    private var lastSyncAt = 0L
+    private val syncing = AtomicBoolean(false)
 
     private lateinit var status: TextView
     private lateinit var counters: TextView
@@ -60,6 +88,7 @@ class MainActivity : Activity() {
     private val refresher = object : Runnable {
         override fun run() {
             render()
+            maybeSync()
             handler.postDelayed(this, REFRESH_MS)
         }
     }
@@ -69,6 +98,7 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         pin = ParentPin(this)
         events = ProtectionEvents(this)
+        remote = RemoteStore(this)
 
         status = findViewById(R.id.status)
         counters = findViewById(R.id.counters)
@@ -82,7 +112,16 @@ class MainActivity : Activity() {
         parentOpen = findViewById(R.id.parent_open)
         parentPanel = findViewById(R.id.parent_panel)
         alwaysOnStatus = findViewById(R.id.always_on_status)
+        askPanel = findViewById(R.id.ask_panel)
+        askStatus = findViewById(R.id.ask_status)
+        linkStatus = findViewById(R.id.link_status)
+        linkButton = findViewById(R.id.link_parent)
 
+        findViewById<Button>(R.id.ask_parent_mode).setOnClickListener { askDialog(RemoteRequest.KIND_PARENT_MODE) }
+        findViewById<Button>(R.id.ask_site).setOnClickListener { askDialog(RemoteRequest.KIND_SITE) }
+        linkButton.setOnClickListener {
+            requireParent { if (remote.isPaired) confirmUnlink() else linkDialog() }
+        }
         toggle.setOnClickListener { onToggle() }
         checkButton.setOnClickListener { onCheck() }
         parentOpen.setOnClickListener { askPin { render() } }
@@ -100,6 +139,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        lastSyncAt = 0L // nouvelles du parent dès l'ouverture
         handler.post(refresher)
     }
 
@@ -199,8 +239,206 @@ class MainActivity : Activity() {
                 }
             }
             .setNegativeButton(R.string.cancel, null)
+            .apply {
+                // Sans code : le parent accepte depuis son propre téléphone.
+                if (remote.isPaired) {
+                    setNeutralButton(R.string.pin_ask_parent) { _, _ -> askDialog(RemoteRequest.KIND_PARENT_MODE) }
+                }
+            }
             .show()
     }
+
+    // --- Approbation à distance -----------------------------------------------
+
+    /** Interroge le serveur : souvent pendant une attente, rarement sinon. */
+    private fun maybeSync() {
+        if (!remote.isPaired) return
+        val waiting = requests.any { it.status == RemoteRequest.PENDING }
+        val interval = if (waiting) SYNC_WAITING_MS else SYNC_IDLE_MS
+        val now = SystemClock.elapsedRealtime()
+        if (lastSyncAt != 0L && now - lastSyncAt < interval) return
+        if (!syncing.compareAndSet(false, true)) return
+        lastSyncAt = now
+        val context = applicationContext
+        Thread({
+            val result = runCatching { RemoteSync.sync(context) }
+            runOnUiThread {
+                syncing.set(false)
+                result.onSuccess { onSynced(it) }
+                result.onFailure { error ->
+                    if (error is RemoteException && error.status == 401) {
+                        requests = emptyList()
+                        toast(getString(R.string.unlinked_by_parent))
+                        render()
+                    }
+                }
+            }
+        }, "guardian-sync").start()
+    }
+
+    private fun onSynced(result: SyncResult) {
+        val appliedNow = result.applied.map { it.id }.toSet()
+        result.applied.forEach { announceApproved(it) }
+        for (request in result.requests) {
+            val before = knownStatuses.put(request.id, request.status)
+            if (before != RemoteRequest.PENDING) continue
+            when (request.status) {
+                // Accord déjà appliqué par la protection en arrière-plan : on l'annonce aussi.
+                RemoteRequest.APPROVED -> if (request.id !in appliedNow) announceApproved(request)
+                RemoteRequest.REFUSED -> toast(getString(R.string.ask_refused_toast, requestLabel(request)))
+            }
+        }
+        requests = result.requests
+        render()
+    }
+
+    private fun announceApproved(request: RemoteRequest) {
+        toast(
+            if (request.isParentMode) {
+                getString(R.string.ask_approved_parent_mode, request.minutes)
+            } else {
+                getString(R.string.ask_approved_site, request.site ?: "")
+            },
+        )
+    }
+
+    private fun requestLabel(request: RemoteRequest): String =
+        if (request.isParentMode) getString(R.string.ask_what_parent_mode) else getString(R.string.ask_what_site, request.site ?: "")
+
+    private fun askStatusText(): String {
+        val latest = requests.firstOrNull() ?: return getString(R.string.ask_idle)
+        val label = requestLabel(latest)
+        return when (latest.status) {
+            RemoteRequest.PENDING -> getString(R.string.ask_pending, label)
+            RemoteRequest.APPROVED -> getString(R.string.ask_approved, label)
+            RemoteRequest.REFUSED -> getString(R.string.ask_refused, label)
+            else -> getString(R.string.ask_expired, label)
+        }
+    }
+
+    /** L'enfant demande d'ouvrir le mode Parent ou de débloquer un site. */
+    private fun askDialog(kind: String) {
+        val isSite = kind == RemoteRequest.KIND_SITE
+        val siteField = EditText(this).apply {
+            setHint(R.string.ask_site_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            isSingleLine = true
+        }
+        val reasonField = EditText(this).apply {
+            setHint(R.string.ask_reason_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            filters = arrayOf(InputFilter.LengthFilter(140))
+        }
+        val fields = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            if (isSite) addView(siteField)
+            addView(reasonField)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(if (isSite) R.string.ask_site_title else R.string.ask_parent_mode_title)
+            .setMessage(if (isSite) R.string.ask_site_message else R.string.ask_parent_mode_message)
+            .setView(wrap(fields))
+            .setPositiveButton(R.string.ask_send) { _, _ ->
+                val site = if (isSite) SiteAllowList.normalize(siteField.text.toString()) else null
+                if (isSite && site == null) {
+                    toast(getString(R.string.ask_site_invalid))
+                } else {
+                    sendRequest(kind, site, reasonField.text.toString().trim())
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun sendRequest(kind: String, site: String?, message: String) {
+        val context = applicationContext
+        Thread({
+            val result = runCatching { RemoteSync.ask(context, kind, site, message) }
+            runOnUiThread {
+                result.onSuccess {
+                    toast(getString(R.string.ask_sent))
+                    lastSyncAt = 0L // le statut « en attente » s'affiche tout de suite
+                    maybeSync()
+                }
+                result.onFailure { toast(getString(R.string.ask_failed, errorText(it))) }
+            }
+        }, "guardian-ask").start()
+    }
+
+    /** Relie ce téléphone à l'espace parent avec le code à 6 chiffres. */
+    private fun linkDialog() {
+        val codeField = EditText(this).apply {
+            setHint(R.string.link_code_hint)
+            inputType = InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(InputFilter.LengthFilter(6))
+        }
+        val nameField = EditText(this).apply {
+            setHint(R.string.link_name_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            filters = arrayOf(InputFilter.LengthFilter(40))
+        }
+        val fields = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(codeField)
+            addView(nameField)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.link_title)
+            .setMessage(getString(R.string.link_message, parentSpaceHost()))
+            .setView(wrap(fields))
+            .setPositiveButton(R.string.link_confirm) { _, _ ->
+                val code = codeField.text.toString().trim()
+                val name = nameField.text.toString().trim().ifEmpty { getString(R.string.link_default_name) }
+                val context = applicationContext
+                Thread({
+                    val result = runCatching { RemoteSync.pair(context, code, name) }
+                    runOnUiThread {
+                        result.onSuccess {
+                            toast(getString(R.string.link_ok))
+                            requests = emptyList()
+                            knownStatuses.clear()
+                            lastSyncAt = 0L
+                            maybeSync()
+                        }
+                        result.onFailure { toast(getString(R.string.link_failed, errorText(it))) }
+                        render()
+                    }
+                }, "guardian-pair").start()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmUnlink() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.unlink_button)
+            .setMessage(R.string.unlink_message)
+            .setPositiveButton(R.string.unlink_confirm) { _, _ ->
+                val context = applicationContext
+                Thread({
+                    val result = runCatching { RemoteSync.unpair(context) }
+                    runOnUiThread {
+                        result.onSuccess {
+                            requests = emptyList()
+                            knownStatuses.clear()
+                            toast(getString(R.string.unlink_ok))
+                        }
+                        result.onFailure { toast(getString(R.string.unlink_failed, errorText(it))) }
+                        render()
+                    }
+                }, "guardian-unpair").start()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun errorText(error: Throwable): String = when (error) {
+        is RemoteException -> error.message ?: ""
+        is IOException -> getString(R.string.no_connection)
+        else -> error.message ?: error.javaClass.simpleName
+    }
+
+    private fun parentSpaceHost(): String = Uri.parse(RemoteApi.BASE_URL).host ?: RemoteApi.BASE_URL
 
     /** Création ou changement du code parent : deux saisies identiques de 4 à 8 chiffres. */
     private fun createPin(title: Int, onSuccess: () -> Unit) {
@@ -321,6 +559,16 @@ class MainActivity : Activity() {
                 DateFormat.getTimeFormat(this).format(date),
             )
         }
+
+        val paired = remote.isPaired
+        askPanel.visibility = if (paired) View.VISIBLE else View.GONE
+        if (paired) askStatus.text = askStatusText()
+        linkStatus.text = if (paired) {
+            getString(R.string.link_done, remote.deviceName ?: getString(R.string.link_default_name))
+        } else {
+            getString(R.string.link_none, parentSpaceHost())
+        }
+        linkButton.setText(if (paired) R.string.unlink_button else R.string.link_button)
 
         val parentMode = ParentSession.isOpen
         parentOpen.visibility = if (parentMode) View.GONE else View.VISIBLE
