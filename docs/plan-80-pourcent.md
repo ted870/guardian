@@ -2,6 +2,8 @@
 
 30 novembre 2026 · ONGUENE Tedy
 
+> **Mise à jour du 3 décembre 2026 :** NGUETCHOU Ivana rejoint l'équipe et entraîne le modèle d'IA comportementale (détection d'âge par les gestes). KANA Jason garde le filtrage du texte et des images.
+
 ## Synthèse
 
 Sur les 17 promesses du pitch, 15 (88 %) peuvent être tenues d'ici au 15 septembre 2027. Il faut pour cela ajouter deux briques techniques qui existent déjà chez des concurrents, et retoucher la formulation de 8 promesses. Les 2 promesses restantes sont fausses telles qu'écrites et doivent être remplacées : « le contenu n'apparaît jamais à l'écran » et « les concurrents ne filtrent pas dans les applis ».
@@ -136,7 +138,7 @@ Pourquoi ne pas utiliser l'empreinte sur le téléphone de l'enfant ? Android ac
 
 Les capteurs aussi ont une limite : depuis Android 9, une appli en arrière-plan ne reçoit plus l'accéléromètre ni le gyroscope. On mesure donc uniquement quand l'écran GUARDIAN est ouvert.
 
-**Tâche pour Tedy et Jason :**
+**Tâche pour Tedy (collecte) et Ivana (modèle) :**
 
 - Collecter les gestes de 30 parents et 30 enfants sur l'écran PIN de GUARDIAN, avec consentement écrit.
 - N'annoncer la fonction que si le rappel « enfant » dépasse 90 %, pour moins de 5 % de fausses alertes sur les parents.
@@ -224,7 +226,8 @@ Chaque étape a un critère de passage. Si la bêta ne l'atteint pas, le pitch d
 | Qui | Rôle | Tâches clés jusqu'au 1er mai |
 |---|---|---|
 | NOUPET Deric | Android | VPN local et DNS, service d'accessibilité, écran de blocage, approbation à distance, parties techniques des déclarations Play |
-| KANA Jason | IA | Classifieur de texte FR/EN, distillation du modèle nudité vers LiteRT, modèle de détection d'âge |
+| KANA Jason | IA de filtrage | Classifieur de texte FR/EN, distillation du modèle nudité vers LiteRT |
+| NGUETCHOU Ivana | IA comportementale | Entraînement du modèle de détection d'âge par les gestes, à partir des données collectées par Tedy |
 | ONGUENE Tedy | Données + chef de projet | Lexique camerounais, jeux d'annotation, protocole de mesure de la bêta, indicateurs (faux blocages, délai, batterie). Gestion de projet : recrutement des 100 familles et consentements, rendez-vous avec un juriste, compte marchand MoMo, contacts écoles, nouveau pitch |
 
 ## Formulations corrigées pour le pitch (en anglais)
