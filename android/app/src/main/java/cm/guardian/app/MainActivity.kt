@@ -3,6 +3,7 @@ package cm.guardian.app
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.net.ConnectivityManager
 import android.net.VpnService
 import android.os.Build
@@ -18,6 +19,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import cm.guardian.app.a11y.GuardianAccessibilityService
 import cm.guardian.app.parent.ParentPin
 import cm.guardian.app.parent.ParentSession
 import cm.guardian.app.parent.PinCheck
@@ -42,6 +44,7 @@ class MainActivity : Activity() {
 
     private lateinit var status: TextView
     private lateinit var counters: TextView
+    private lateinit var screenStatus: TextView
     private lateinit var privateDnsWarning: TextView
     private lateinit var toggle: Button
     private lateinit var checkButton: Button
@@ -68,6 +71,7 @@ class MainActivity : Activity() {
 
         status = findViewById(R.id.status)
         counters = findViewById(R.id.counters)
+        screenStatus = findViewById(R.id.screen_status)
         privateDnsWarning = findViewById(R.id.private_dns_warning)
         toggle = findViewById(R.id.toggle)
         checkButton = findViewById(R.id.check)
@@ -83,6 +87,7 @@ class MainActivity : Activity() {
         parentOpen.setOnClickListener { askPin { render() } }
         findViewById<Button>(R.id.change_pin).setOnClickListener { createPin(R.string.pin_change_title) {} }
         findViewById<Button>(R.id.always_on).setOnClickListener { showAlwaysOnGuide() }
+        findViewById<Button>(R.id.screen_setup).setOnClickListener { showScreenConsent() }
         findViewById<Button>(R.id.parent_close).setOnClickListener {
             ParentSession.close()
             render()
@@ -224,6 +229,32 @@ class MainActivity : Activity() {
             .show()
     }
 
+    /** Avertissement et consentement exigés par Google Play avant d'activer l'accessibilité. */
+    private fun showScreenConsent() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.screen_consent_title)
+            .setMessage(R.string.screen_consent_message)
+            .setPositiveButton(R.string.screen_consent_accept) { _, _ -> showScreenGuide() }
+            .setNegativeButton(R.string.screen_consent_refuse, null)
+            .show()
+    }
+
+    private fun showScreenGuide() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.screen_guide_title)
+            .setMessage(R.string.screen_guide_message)
+            .setPositiveButton(R.string.screen_guide_open) { _, _ ->
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            .setNeutralButton(R.string.screen_guide_restricted) { _, _ ->
+                startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+                )
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun showAlwaysOnGuide() {
         AlertDialog.Builder(this)
             .setTitle(R.string.always_on_title)
@@ -267,6 +298,13 @@ class MainActivity : Activity() {
         } else {
             getString(R.string.counters_off)
         }
+        val screenOn = GuardianAccessibilityService.isRunning
+        screenStatus.text = if (screenOn) {
+            getString(R.string.screen_on, GuardianAccessibilityService.hiddenScreens.get())
+        } else {
+            getString(R.string.screen_off)
+        }
+        screenStatus.setTextColor(if (screenOn) 0xFF1B7F3A.toInt() else 0xFFB3261E.toInt())
         privateDnsWarning.visibility = if (isStrictPrivateDnsOn()) View.VISIBLE else View.GONE
 
         val cutAt = events.lastCutAt
