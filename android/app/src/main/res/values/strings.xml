@@ -5,9 +5,17 @@
     <string name="status_off">Protection désactivée</string>
     <string name="action_start">Activer la protection</string>
     <string name="action_stop">Désactiver la protection</string>
-    <string name="counters">%1$d requêtes · %2$d passées en mode protégé · %3$d contournements bloqués</string>
+    <string name="counters">Depuis l\'activation :\n• %1$d noms de sites vérifiés\n• %2$d passés en mode protégé (YouTube, Google…)\n• %3$d contournements bloqués</string>
+    <string name="counters_off">Aucun site n\'est vérifié tant que la protection est désactivée.</string>
+    <string name="action_check">Vérifier la protection</string>
+    <string name="check_running">Vérification en cours…</string>
+    <string name="check_youtube">YouTube</string>
+    <string name="check_google">Recherche Google</string>
+    <string name="check_protected">✅ protégé</string>
+    <string name="check_not_protected">❌ NON protégé. Fermez puis rouvrez l\'appli, ou redémarrez le téléphone.</string>
+    <string name="check_unknown">⚠️ impossible à vérifier (pas de connexion ?)</string>
     <string name="private_dns_warning">Le « DNS privé » de ce téléphone contourne GUARDIAN. Désactivez-le : Paramètres → Connexions → Plus de paramètres de connexion → DNS privé → Désactivé (ou Automatique).</string>
     <string name="what_it_does_title">Ce que fait GUARDIAN</string>
-    <string name="what_it_does">• Bloque les sites pour adultes et les sites malveillants.\n• Force le mode restreint de YouTube, dans l\'appli comme dans le navigateur.\n• Force la recherche protégée de Google, Bing et DuckDuckGo.\n• Empêche les navigateurs de contourner le filtrage par un DNS chiffré.\n\nTikTok : activez le mode restreint dans TikTok → Profil → Paramètres → Synchronisation familiale.</string>
+    <string name="what_it_does">• Bloque les sites pour adultes et les sites malveillants.\n• Force le mode restreint de YouTube, dans l\'appli comme dans le navigateur.\n• Force la recherche protégée de Google, Bing et DuckDuckGo.\n• Empêche les navigateurs de contourner le filtrage par un DNS chiffré.\n\nAprès l\'activation, fermez puis rouvrez Chrome et YouTube pour qu\'ils en tiennent compte.\n\nTikTok : activez le mode restreint dans TikTok → Profil → Paramètres → Synchronisation familiale.</string>
     <string name="privacy">GUARDIAN ne voit que le nom des sites demandés, pas leur contenu. Les noms sont vérifiés par Cloudflare for Families ; rien n\'est enregistré par GUARDIAN.</string>
 </resources>
