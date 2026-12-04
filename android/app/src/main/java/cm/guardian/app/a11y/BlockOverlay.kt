@@ -10,6 +10,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import cm.guardian.app.Language
 import cm.guardian.app.R
 
 /** Pourquoi l'écran est masqué. */
@@ -31,11 +32,13 @@ class BlockOverlay(private val context: Context, private val onLeave: (BlockReas
     fun show(reason: BlockReason) {
         if (shownReason == reason) return
         hide()
-        val shield = ImageView(context).apply {
+        // Textes dans la langue choisie dans GUARDIAN (français ou anglais).
+        val ui = Language.wrap(context)
+        val shield = ImageView(ui).apply {
             setImageResource(R.drawable.ic_shield_logo)
             contentDescription = null
         }
-        val title = TextView(context).apply {
+        val title = TextView(ui).apply {
             setText(if (reason == BlockReason.CONTENT) R.string.block_content_title else R.string.block_setting_title)
             setTextColor(0xFFFFFFFF.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
@@ -43,7 +46,7 @@ class BlockOverlay(private val context: Context, private val onLeave: (BlockReas
             gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, 0)
         }
-        val message = TextView(context).apply {
+        val message = TextView(ui).apply {
             setText(if (reason == BlockReason.CONTENT) R.string.block_content_message else R.string.block_setting_message)
             setTextColor(context.getColor(R.color.on_dark_2))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
@@ -51,7 +54,7 @@ class BlockOverlay(private val context: Context, private val onLeave: (BlockReas
             gravity = Gravity.CENTER
             setPadding(0, dp(12), 0, dp(32))
         }
-        val leave = Button(context).apply {
+        val leave = Button(ui).apply {
             setText(if (reason == BlockReason.CONTENT) R.string.block_back else R.string.block_leave)
             setOnClickListener { onLeave(reason) }
             setBackgroundResource(R.drawable.bg_btn_green)
@@ -62,7 +65,7 @@ class BlockOverlay(private val context: Context, private val onLeave: (BlockReas
             minHeight = dp(56)
             setPadding(dp(28), 0, dp(28), 0)
         }
-        val root = LinearLayout(context).apply {
+        val root = LinearLayout(ui).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(0xF714213D.toInt())

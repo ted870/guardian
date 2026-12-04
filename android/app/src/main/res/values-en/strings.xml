@@ -107,7 +107,7 @@
     <string name="status_on_detail">Adult websites and workarounds are blocked on this phone.</string>
     <string name="status_off_detail">This phone is not protected right now.</string>
     <string name="activity_title">Protection activity</string>
-    <string name="footer">GUARDIAN · parental control built in Cameroon</string>
+    <string name="footer">GUARDIAN %1$s · parental control built in Cameroon</string>
     <string name="ask_title">Ask my parent</string>
     <string name="ask_idle">Your parent gets your request on their phone and answers remotely. Nobody types a code on this phone.</string>
     <string name="ask_parent_mode">Open settings (Parent mode)</string>

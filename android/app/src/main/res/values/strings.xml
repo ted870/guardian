@@ -150,6 +150,6 @@
     <string name="status_on_detail">Les sites pour adultes et les contournements sont bloqués sur ce téléphone.</string>
     <string name="status_off_detail">Ce téléphone n’est pas protégé pour l’instant.</string>
     <string name="activity_title">Activité de la protection</string>
-    <string name="footer">GUARDIAN · contrôle parental conçu au Cameroun</string>
+    <string name="footer">GUARDIAN %1$s · contrôle parental conçu au Cameroun</string>
     <string name="language_switch">🌐 English</string>
 </resources>
