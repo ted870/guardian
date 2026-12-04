@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * GUARDIAN · Espace parent.
+ * GUARDIAN · Espace parent (français et anglais, textes dans i18n.js).
  * Le parent est reconnu par un jeton secret gardé dans ce navigateur (aucun e-mail,
  * aucun mot de passe). La page interroge le serveur toutes les 4 secondes.
  */
@@ -12,18 +12,7 @@ const POLL_HIDDEN_MS = 15000;
 const POLL_PAIRING_MS = 2000;
 const ONLINE_MS = 10 * 60 * 1000;
 
-const DURATIONS = {
-  parent_mode: [
-    { minutes: 5, label: '5 min' },
-    { minutes: 15, label: '15 min' },
-    { minutes: 30, label: '30 min' },
-  ],
-  site: [
-    { minutes: 60, label: '1 heure' },
-    { minutes: 1440, label: '1 jour' },
-    { minutes: 0, label: 'Toujours' },
-  ],
-};
+const DURATIONS = { parent_mode: [5, 15, 30], site: [60, 1440, 0] };
 const DEFAULT_MINUTES = { parent_mode: 15, site: 60 };
 
 const state = {
@@ -41,9 +30,11 @@ const modal = document.getElementById('modal');
 const modalBody = document.getElementById('modal-body');
 const live = document.getElementById('live');
 const liveText = document.getElementById('live-text');
+const langButton = document.getElementById('lang');
 let pollTimer = null;
 let countdownTimer = null;
 let toastTimer = null;
+let online = true;
 
 // --- Icônes (SVG en ligne, sans dépendance) ------------------------------
 
@@ -74,24 +65,27 @@ function serverNow() {
   return state.data ? state.data.now + (Date.now() - state.data.fetchedAt) : Date.now();
 }
 
-const relative = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
+const locale = () => (lang === 'en' ? 'en-GB' : 'fr-FR');
+
 function ago(time) {
   const seconds = Math.round((time - serverNow()) / 1000);
   const abs = Math.abs(seconds);
-  if (abs < 45) return "à l'instant";
+  if (abs < 45) return t('time.now');
+  const relative = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
   if (abs < 3600) return relative.format(Math.round(seconds / 60), 'minute');
   if (abs < 86400) return relative.format(Math.round(seconds / 3600), 'hour');
   return relative.format(Math.round(seconds / 86400), 'day');
 }
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const formatDate = (time) => dateFormat.format(new Date(time));
+function formatDate(time) {
+  return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(time));
+}
 
 function durationText(kind, minutes) {
-  if (kind === 'site' && minutes === 0) return 'pour toujours';
-  if (minutes >= 1440) return `pour ${minutes / 1440} jour${minutes >= 2880 ? 's' : ''}`;
-  if (minutes >= 60) return `pour ${minutes / 60} heure${minutes >= 120 ? 's' : ''}`;
-  return `pour ${minutes} min`;
+  if (kind === 'site' && minutes === 0) return t('for.forever');
+  if (minutes >= 1440) return t('for.days', minutes / 1440);
+  if (minutes >= 60) return t('for.hours', minutes / 60);
+  return t('for.minutes', minutes);
 }
 
 function toast(message) {
@@ -127,7 +121,7 @@ async function api(method, path, body) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    const error = new Error('Pas de connexion Internet. Nouvel essai dans un instant.');
+    const error = new Error(t('error.offline'));
     error.offline = true;
     throw error;
   }
@@ -138,7 +132,7 @@ async function api(method, path, body) {
     /* réponse vide */
   }
   if (!response.ok) {
-    const error = new Error(data.message || 'Le serveur ne répond pas. Réessayez.');
+    const error = new Error(serverMessage(data.error, data.message || t('error.server')));
     error.status = response.status;
     error.code = data.error;
     throw error;
@@ -149,6 +143,26 @@ async function api(method, path, body) {
 function connectionLink() {
   return `${location.origin}/#connexion=${state.token}`;
 }
+
+// --- Langue ----------------------------------------------------------------
+
+/** Textes fixes de la page (en-tête, pied de page) et bouton de langue. */
+function applyStaticTexts() {
+  document.documentElement.lang = lang;
+  document.title = t('page.title');
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  langButton.textContent = t('lang.switch');
+  langButton.setAttribute('aria-label', t('lang.switchLabel'));
+  liveText.textContent = online ? t('live.on') : t('live.off');
+}
+
+langButton.addEventListener('click', () => {
+  setLang(lang === 'fr' ? 'en' : 'fr');
+  applyStaticTexts();
+  if (state.data) updateTitleCount();
+  render();
+  if (modal.open) closeModal();
+});
 
 // --- Données -------------------------------------------------------------
 
@@ -167,7 +181,7 @@ async function refresh() {
   } catch (error) {
     if (error.status === 401) {
       forget();
-      toast('Espace parent introuvable sur ce navigateur.');
+      toast(t('toast.unknownSpace'));
       return;
     }
     state.error = error.message;
@@ -186,20 +200,25 @@ function schedule() {
   }, delay);
 }
 
-function setLive(online) {
+function setLive(isOnline) {
+  online = isOnline;
   live.hidden = !state.token;
-  live.classList.toggle('offline', !online);
-  liveText.textContent = online ? 'En direct' : 'Hors ligne';
+  live.classList.toggle('offline', !isOnline);
+  liveText.textContent = isOnline ? t('live.on') : t('live.off');
 }
 
 function pendingRequests() {
   return (state.data?.requests ?? []).filter((r) => r.status === 'pending');
 }
 
+function updateTitleCount() {
+  const count = pendingRequests().length;
+  document.title = count ? `(${count}) ${t('page.title')}` : t('page.title');
+}
+
 /** Alerte (vibration, notification) quand une nouvelle demande arrive. */
 function announceNewRequests(data) {
   const pending = data.requests.filter((r) => r.status === 'pending');
-  const ids = new Set(pending.map((r) => r.id));
   if (state.knownPending) {
     const fresh = pending.filter((r) => !state.knownPending.has(r.id));
     if (fresh.length) {
@@ -208,8 +227,8 @@ function announceNewRequests(data) {
         navigator.serviceWorker.ready
           .then((registration) => {
             for (const request of fresh) {
-              registration.showNotification('Nouvelle demande · GUARDIAN', {
-                body: `${request.deviceName} : ${requestTitle(request)}`,
+              registration.showNotification(t('notify.title'), {
+                body: `${request.deviceName} : ${requestNotifyText(request)}`,
                 tag: request.id,
                 icon: '/icon.svg',
                 badge: '/icon.svg',
@@ -220,12 +239,12 @@ function announceNewRequests(data) {
       }
     }
   }
-  state.knownPending = ids;
-  document.title = pending.length ? `(${pending.length}) GUARDIAN · Espace parent` : 'GUARDIAN · Espace parent';
+  state.knownPending = new Set(pending.map((r) => r.id));
+  updateTitleCount();
 }
 
-function requestTitle(request) {
-  return request.kind === 'site' ? `débloquer ${request.site}` : 'ouvrir les réglages de GUARDIAN';
+function requestNotifyText(request) {
+  return request.kind === 'site' ? t('request.notifySite', request.site) : t('request.notifyParentMode');
 }
 
 // --- Affichage -----------------------------------------------------------
@@ -237,8 +256,8 @@ function render() {
   }
   if (!state.data) {
     app.innerHTML = state.error
-      ? `<div class="banner error">${esc(state.error)}</div><button class="btn primary" data-action="retry">Réessayer</button>`
-      : '<p class="loading">Chargement de votre espace…</p>';
+      ? `<div class="banner error">${esc(state.error)}</div><button class="btn primary" data-action="retry">${t('retry')}</button>`
+      : `<p class="loading">${t('loadingSpace')}</p>`;
     return;
   }
   app.innerHTML = dashboardView();
@@ -247,25 +266,25 @@ function render() {
 function welcomeView() {
   return `
     <section class="hero">
-      <h1>Votre enfant demande.<br>Vous décidez, depuis votre téléphone.</h1>
-      <p>GUARDIAN protège le téléphone de votre enfant. Quand il veut ouvrir les réglages ou débloquer un site, la demande arrive ici. Vous acceptez ou refusez : aucun code à taper sur son téléphone.</p>
+      <h1>${t('welcome.title')}</h1>
+      <p>${t('welcome.text')}</p>
       <div class="actions">
-        <button class="btn primary" data-action="create">${ICONS.plus} Créer mon espace parent</button>
-        <button class="btn ghost" data-action="have-account">J'ai déjà un espace</button>
+        <button class="btn primary" data-action="create">${ICONS.plus} ${t('welcome.create')}</button>
+        <button class="btn ghost" data-action="have-account">${t('welcome.have')}</button>
       </div>
     </section>
 
     <section>
-      <div class="section-head"><h2>Comment ça marche</h2></div>
+      <div class="section-head"><h2>${t('how.title')}</h2></div>
       <ol class="steps">
-        <li><span class="step-num">1</span><div><h3>Créez votre espace</h3><p>Sans e-mail ni mot de passe. Il reste sur ce téléphone.</p></div></li>
-        <li><span class="step-num">2</span><div><h3>Reliez le téléphone de l'enfant</h3><p>Tapez dans l'appli GUARDIAN le code à 6 chiffres affiché ici.</p></div></li>
-        <li><span class="step-num">3</span><div><h3>Répondez aux demandes</h3><p>Accepter ou refuser, confirmé par votre empreinte si vous le souhaitez.</p></div></li>
+        <li><span class="step-num">1</span><div><h3>${t('how.1.title')}</h3><p>${t('how.1.text')}</p></div></li>
+        <li><span class="step-num">2</span><div><h3>${t('how.2.title')}</h3><p>${t('how.2.text')}</p></div></li>
+        <li><span class="step-num">3</span><div><h3>${t('how.3.title')}</h3><p>${t('how.3.text')}</p></div></li>
       </ol>
     </section>
 
     <section>
-      <div class="privacy">${ICONS.shield}<p><strong>Ce qui arrive ici :</strong> les demandes de votre enfant et l'état de la protection de son téléphone. Jamais ce qu'il regarde, ni ses messages : le filtrage se fait sur son téléphone.</p></div>
+      <div class="privacy">${ICONS.shield}<p>${t('privacy')}</p></div>
     </section>`;
 }
 
@@ -278,35 +297,35 @@ function dashboardView() {
 
     <section>
       <div class="section-head">
-        <h2>Demandes en attente${pending.length ? `<span class="count">${pending.length}</span>` : ''}</h2>
+        <h2>${t('pending.title')}${pending.length ? `<span class="count">${pending.length}</span>` : ''}</h2>
       </div>
       ${pending.length ? pending.map(requestCard).join('') : emptyPending(data)}
     </section>
 
     <section>
       <div class="section-head">
-        <h2>Téléphones protégés</h2>
-        <button class="btn ghost small" data-action="pair">${ICONS.plus} Relier un téléphone</button>
+        <h2>${t('devices.title')}</h2>
+        <button class="btn ghost small" data-action="pair">${ICONS.plus} ${t('devices.link')}</button>
       </div>
       ${data.devices.length ? data.devices.map(deviceCard).join('') : `
-        <div class="empty"><strong>Aucun téléphone relié</strong>Touchez « Relier un téléphone », puis tapez le code dans l'appli GUARDIAN de votre enfant.</div>`}
+        <div class="empty"><strong>${t('devices.empty.title')}</strong>${t('devices.empty.text')}</div>`}
     </section>
 
     <section>
-      <div class="section-head"><h2>Historique</h2></div>
-      ${history.length ? `<div class="card"><ul class="history">${history.map(historyItem).join('')}</ul></div>` : '<div class="empty">Les réponses apparaîtront ici pendant 30 jours.</div>'}
+      <div class="section-head"><h2>${t('history.title')}</h2></div>
+      ${history.length ? `<div class="card"><ul class="history">${history.map(historyItem).join('')}</ul></div>` : `<div class="empty">${t('history.empty')}</div>`}
     </section>
 
     <section>
-      <div class="section-head"><h2>Sécurité et accès</h2></div>
+      <div class="section-head"><h2>${t('settings.title')}</h2></div>
       <div class="card">${settingsView(data)}</div>
     </section>`;
 }
 
 function emptyPending(data) {
   return data.devices.length
-    ? `<div class="empty"><strong>Aucune demande en attente</strong>Quand votre enfant demande quelque chose, la demande apparaît ici en quelques secondes.</div>`
-    : `<div class="empty"><strong>Commencez par relier le téléphone de votre enfant</strong>Ses demandes apparaîtront ensuite ici.</div>`;
+    ? `<div class="empty"><strong>${t('pending.empty.title')}</strong>${t('pending.empty.text')}</div>`
+    : `<div class="empty"><strong>${t('pending.first.title')}</strong>${t('pending.first.text')}</div>`;
 }
 
 function requestCard(request) {
@@ -318,70 +337,69 @@ function requestCard(request) {
       <div class="request-top">
         <div class="request-icon">${isSite ? ICONS.globe : ICONS.settings}</div>
         <div>
-          <h3>${isSite ? `Débloquer ${esc(request.site)}` : 'Ouvrir les réglages de GUARDIAN'}</h3>
+          <h3>${isSite ? esc(t('request.site', request.site)) : t('request.parentMode')}</h3>
           <p class="meta">${esc(request.deviceName)} · ${ago(request.createdAt)}</p>
         </div>
       </div>
-      ${request.message ? `<p class="quote">« ${esc(request.message)} »</p>` : ''}
-      <p class="duration-label">${isSite ? 'Autoriser ce site' : 'Ouvrir le mode Parent'} :</p>
-      <div class="chips" role="group" aria-label="Durée">
+      ${request.message ? `<p class="quote">${lang === 'en' ? `“${esc(request.message)}”` : `« ${esc(request.message)} »`}</p>` : ''}
+      <p class="duration-label">${isSite ? t('request.allowSite') : t('request.openParentMode')}</p>
+      <div class="chips" role="group" aria-label="${t('request.duration')}">
         ${DURATIONS[request.kind]
-          .map((d) => `<button class="chip" data-action="choose" data-id="${esc(request.id)}" data-minutes="${d.minutes}" aria-pressed="${d.minutes === choice}">${d.label}</button>`)
+          .map((m) => `<button class="chip" data-action="choose" data-id="${esc(request.id)}" data-minutes="${m}" aria-pressed="${m === choice}">${t('duration.' + m)}</button>`)
           .join('')}
       </div>
       <div class="decision">
-        <button class="btn refuse" data-action="refuse" data-id="${esc(request.id)}" ${busy ? 'disabled' : ''}>${ICONS.x} Refuser</button>
-        <button class="btn approve" data-action="approve" data-id="${esc(request.id)}" ${busy ? 'disabled' : ''}>${state.data.fingerprint ? ICONS.finger : ICONS.check} Accepter</button>
+        <button class="btn refuse" data-action="refuse" data-id="${esc(request.id)}" ${busy ? 'disabled' : ''}>${ICONS.x} ${t('refuse')}</button>
+        <button class="btn approve" data-action="approve" data-id="${esc(request.id)}" ${busy ? 'disabled' : ''}>${state.data.fingerprint ? ICONS.finger : ICONS.check} ${t('accept')}</button>
       </div>
-      ${state.data.fingerprint ? `<p class="fingerprint-note">${ICONS.finger} Votre empreinte sera demandée pour accepter.</p>` : ''}
+      ${state.data.fingerprint ? `<p class="fingerprint-note">${ICONS.finger} ${t('fingerprint.asked')}</p>` : ''}
     </article>`;
 }
 
-function pill(value, on, off, unknown) {
-  if (value == null) return `<span class="pill">${unknown}</span>`;
-  return value ? `<span class="pill ok">${ICONS.check} ${on}</span>` : `<span class="pill bad">${ICONS.x} ${off}</span>`;
+function pill(value, base) {
+  if (value == null) return `<span class="pill">${t(base + '.unknown')}</span>`;
+  return value
+    ? `<span class="pill ok">${ICONS.check} ${t(base + '.on')}</span>`
+    : `<span class="pill bad">${ICONS.x} ${t(base + '.off')}</span>`;
 }
 
 function deviceCard(device) {
-  const online = device.lastSeen && serverNow() - device.lastSeen < ONLINE_MS;
+  const isOnline = device.lastSeen && serverNow() - device.lastSeen < ONLINE_MS;
+  const seen = isOnline ? t('device.online') : device.lastSeen ? t('device.seen', ago(device.lastSeen)) : t('device.never');
   return `
     <article class="card device">
       <div class="device-top">
         <div class="device-icon">${ICONS.phone}</div>
         <div>
           <h3>${esc(device.name)}</h3>
-          <p class="seen ${online ? 'online' : ''}"><span class="dot"></span>${online ? 'En ligne' : device.lastSeen ? `Vu ${ago(device.lastSeen)}` : 'Jamais vu'}${device.version ? ` · GUARDIAN ${esc(device.version)}` : ''}</p>
+          <p class="seen ${isOnline ? 'online' : ''}"><span class="dot"></span>${seen}${device.version ? ` · GUARDIAN ${esc(device.version)}` : ''}</p>
         </div>
       </div>
       <div class="pills">
-        ${pill(device.vpn, 'Filtrage des sites actif', 'Filtrage des sites désactivé', 'Filtrage des sites : inconnu')}
-        ${pill(device.screen, "Lecture de l'écran active", "Lecture de l'écran désactivée", "Lecture de l'écran : inconnue")}
+        ${pill(device.vpn, 'device.vpn')}
+        ${pill(device.screen, 'device.screen')}
       </div>
-      ${device.lastCutAt ? `<p class="cut">⚠️ La protection a été coupée depuis les paramètres du téléphone le ${formatDate(device.lastCutAt)}.</p>` : ''}
+      ${device.lastCutAt ? `<p class="cut">${t('device.cut', formatDate(device.lastCutAt))}</p>` : ''}
       <div class="device-actions">
-        <span>Relié ${ago(device.pairedAt)}</span>
-        <button class="btn danger-link" data-action="unlink" data-id="${esc(device.id)}" data-name="${esc(device.name)}">Délier</button>
+        <span>${t('device.paired', ago(device.pairedAt))}</span>
+        <button class="btn danger-link" data-action="unlink" data-id="${esc(device.id)}" data-name="${esc(device.name)}">${t('device.unlink')}</button>
       </div>
     </article>`;
 }
 
 function historyItem(request) {
-  const states = {
-    approved: { icon: ICONS.check, label: 'Accepté' },
-    refused: { icon: ICONS.x, label: 'Refusé' },
-    expired: { icon: ICONS.clock, label: 'Sans réponse (expiré)' },
-  };
-  const s = states[request.status] ?? states.expired;
-  const what = request.kind === 'site' ? `Débloquer ${esc(request.site)}` : 'Ouvrir les réglages';
-  const details = [s.label];
-  if (request.status === 'approved') {
+  const icons = { approved: ICONS.check, refused: ICONS.x, expired: ICONS.clock };
+  const status = icons[request.status] ? request.status : 'expired';
+  const what = request.kind === 'site' ? esc(t('history.site', request.site)) : t('history.parentMode');
+  const details = [t('history.' + status)];
+  if (status === 'approved') {
     details.push(durationText(request.kind, request.minutes));
-    if (request.verified) details.push('confirmé par empreinte');
-    details.push(request.appliedAt ? 'appliqué sur le téléphone' : 'en attente du téléphone');
+    if (request.verified) details.push(t('history.verified'));
+    details.push(request.appliedAt ? t('history.applied') : t('history.waiting'));
   }
   return `
     <li>
-      <span class="state ${request.status}">${s.icon}</span>
+      <span class="state ${status}">${icons[status]}</span>
       <div>
         <p class="what">${what} · ${esc(request.deviceName)}</p>
         <p class="when">${details.join(' · ')} · ${ago(request.decidedAt ?? request.createdAt)}</p>
@@ -390,46 +408,42 @@ function historyItem(request) {
 }
 
 function settingsView(data) {
-  const notifications = 'Notification' in window;
-  const permission = notifications ? Notification.permission : 'denied';
+  const permission = 'Notification' in window ? Notification.permission : 'denied';
   return `
     <div class="setting">
       <div class="setting-icon">${ICONS.finger}</div>
       <div class="setting-text">
-        <h3>Confirmer avec mon empreinte</h3>
+        <h3>${t('fp.title')}</h3>
         ${data.fingerprint
-          ? `<p><span class="on">Activé.</span> Même si votre enfant prend votre téléphone, il ne peut pas accepter à votre place.</p>
-             <button class="btn link" data-action="fingerprint-off">Désactiver</button>`
-          : `<p>Chaque accord demandera votre empreinte ou votre visage. Activez-le sur le téléphone avec lequel vous répondrez.</p>
-             <button class="btn ghost small" data-action="fingerprint-on">Activer l'empreinte</button>`}
+          ? `<p>${t('fp.on')}</p><button class="btn link" data-action="fingerprint-off">${t('fp.disable')}</button>`
+          : `<p>${t('fp.off')}</p><button class="btn ghost small" data-action="fingerprint-on">${t('fp.enable')}</button>`}
       </div>
     </div>
     <div class="setting">
       <div class="setting-icon">${ICONS.bell}</div>
       <div class="setting-text">
-        <h3>Alertes sur ce téléphone</h3>
+        <h3>${t('alerts.title')}</h3>
         ${permission === 'granted'
-          ? '<p><span class="on">Activées.</span> Une alerte s\'affiche à chaque nouvelle demande, tant que cette page reste ouverte.</p>'
+          ? `<p>${t('alerts.on')}</p>`
           : permission === 'denied'
-            ? '<p>Les alertes sont bloquées par le navigateur. Autorisez-les dans les réglages du site.</p>'
-            : `<p>Recevez une alerte à chaque nouvelle demande, tant que cette page reste ouverte.</p>
-               <button class="btn ghost small" data-action="alerts">Activer les alertes</button>`}
+            ? `<p>${t('alerts.blocked')}</p>`
+            : `<p>${t('alerts.off')}</p><button class="btn ghost small" data-action="alerts">${t('alerts.enable')}</button>`}
       </div>
     </div>
     <div class="setting">
       <div class="setting-icon">${ICONS.link}</div>
       <div class="setting-text">
-        <h3>Ouvrir sur un autre appareil</h3>
-        <p>Votre lien de connexion permet d'ouvrir cet espace sur un autre téléphone, ou pour l'autre parent.</p>
-        <button class="btn ghost small" data-action="link">Voir mon lien de connexion</button>
+        <h3>${t('link.title')}</h3>
+        <p>${t('link.text')}</p>
+        <button class="btn ghost small" data-action="link">${t('link.show')}</button>
       </div>
     </div>
     <div class="setting">
       <div class="setting-icon">${ICONS.logout}</div>
       <div class="setting-text">
-        <h3>Quitter ce navigateur</h3>
-        <p>Gardez d'abord votre lien de connexion : sans lui, impossible de revenir.</p>
-        <button class="btn danger-link" data-action="logout">Se déconnecter</button>
+        <h3>${t('logout.title')}</h3>
+        <p>${t('logout.text')}</p>
+        <button class="btn danger-link" data-action="logout">${t('logout.button')}</button>
       </div>
     </div>`;
 }
@@ -456,23 +470,23 @@ function pairingModal() {
   if (p.device) {
     openModal(`
       <div class="success">${ICONS.check}</div>
-      <h2 id="modal-title">Téléphone relié</h2>
-      <p>« ${esc(p.device.name)} » est maintenant relié à votre espace. Ses demandes arriveront ici.</p>
-      <div class="actions"><button class="btn primary block" data-action="modal-close">Terminé</button></div>`);
+      <h2 id="modal-title">${t('pair.done.title')}</h2>
+      <p>${esc(t('pair.done.text', p.device.name))}</p>
+      <div class="actions"><button class="btn primary block" data-action="modal-close">${t('pair.finish')}</button></div>`);
     return;
   }
   const code = `${p.code.slice(0, 3)} ${p.code.slice(3)}`;
   openModal(`
-    <h2 id="modal-title">Relier le téléphone de l'enfant</h2>
-    <p>Sur le téléphone de l'enfant :</p>
+    <h2 id="modal-title">${t('pair.title')}</h2>
+    <p>${t('pair.intro')}</p>
     <ol>
-      <li>Ouvrez GUARDIAN, puis le <strong>mode Parent</strong>.</li>
-      <li>Touchez <strong>« Relier au téléphone du parent »</strong>.</li>
-      <li>Tapez ce code :</li>
+      <li>${t('pair.step1')}</li>
+      <li>${t('pair.step2')}</li>
+      <li>${t('pair.step3')}</li>
     </ol>
-    <p class="code" aria-label="Code ${esc(p.code.split('').join(' '))}">${code}</p>
+    <p class="code" aria-label="${esc(t('pair.codeLabel', p.code.split('').join(' ')))}">${code}</p>
     <p class="countdown" id="countdown"></p>
-    <div class="actions"><button class="btn ghost block" data-action="modal-close">Fermer</button></div>`);
+    <div class="actions"><button class="btn ghost block" data-action="modal-close">${t('close')}</button></div>`);
   updateCountdown();
   clearInterval(countdownTimer);
   countdownTimer = setInterval(updateCountdown, 1000);
@@ -482,9 +496,7 @@ function updateCountdown() {
   const el = document.getElementById('countdown');
   if (!el || !state.pairing) return;
   const left = Math.max(0, Math.round((state.pairing.expiresAt - serverNow()) / 1000));
-  el.textContent = left > 0
-    ? `En attente du téléphone… code valable ${Math.floor(left / 60)} min ${String(left % 60).padStart(2, '0')} s`
-    : 'Code expiré. Fermez et demandez un nouveau code.';
+  el.textContent = left > 0 ? t('pair.waiting', Math.floor(left / 60), String(left % 60).padStart(2, '0')) : t('pair.expired');
 }
 
 function watchPairing(before, after) {
@@ -501,27 +513,26 @@ function watchPairing(before, after) {
 }
 
 function linkModal() {
-  const link = connectionLink();
   openModal(`
-    <h2 id="modal-title">Votre lien de connexion</h2>
-    <p>Ce lien ouvre votre espace parent. <strong>Ne l'envoyez qu'à vous-même ou à l'autre parent</strong> : il donne accès aux réponses.</p>
-    <div class="field"><textarea readonly id="link-field" aria-label="Lien de connexion">${esc(link)}</textarea></div>
+    <h2 id="modal-title">${t('linkModal.title')}</h2>
+    <p>${t('linkModal.text')}</p>
+    <div class="field"><textarea readonly id="link-field" aria-label="${t('linkModal.label')}">${esc(connectionLink())}</textarea></div>
     <div class="actions">
-      ${navigator.share ? '<button class="btn primary block" data-action="share-link">Partager le lien</button>' : ''}
-      <button class="btn ghost block" data-action="copy-link">Copier le lien</button>
-      <button class="btn link" data-action="modal-close">Fermer</button>
+      ${navigator.share ? `<button class="btn primary block" data-action="share-link">${t('linkModal.share')}</button>` : ''}
+      <button class="btn ghost block" data-action="copy-link">${t('linkModal.copy')}</button>
+      <button class="btn link" data-action="modal-close">${t('close')}</button>
     </div>`);
 }
 
 function haveAccountModal() {
   openModal(`
-    <h2 id="modal-title">Ouvrir mon espace</h2>
-    <p>Collez le lien de connexion obtenu dans « Sécurité et accès » sur votre autre appareil.</p>
+    <h2 id="modal-title">${t('login.title')}</h2>
+    <p>${t('login.text')}</p>
     <form data-form="login">
-      <div class="field"><input id="login-link" type="text" inputmode="url" autocomplete="off" placeholder="https://…/#connexion=…" aria-label="Lien de connexion" required></div>
+      <div class="field"><input id="login-link" type="text" inputmode="url" autocomplete="off" placeholder="https://…/#connexion=…" aria-label="${t('linkModal.label')}" required></div>
       <div class="actions">
-        <button class="btn primary block" type="submit">Ouvrir mon espace</button>
-        <button class="btn link" type="button" data-action="modal-close">Annuler</button>
+        <button class="btn primary block" type="submit">${t('login.submit')}</button>
+        <button class="btn link" type="button" data-action="modal-close">${t('cancel')}</button>
       </div>
     </form>`);
 }
@@ -554,7 +565,7 @@ async function createSpace(button) {
     render();
     await refresh();
     schedule();
-    toast('Votre espace parent est prêt.');
+    toast(t('toast.created'));
   } catch (error) {
     toast(error.message);
     button.disabled = false;
@@ -586,7 +597,7 @@ async function fingerprintAssertion() {
       timeout: 60000,
     },
   });
-  if (!credential) throw new Error('Empreinte annulée.');
+  if (!credential) throw new Error(t('toast.fpCancelled'));
   return {
     id: credential.id,
     clientDataJSON: b64urlEncode(credential.response.clientDataJSON),
@@ -596,8 +607,8 @@ async function fingerprintAssertion() {
 }
 
 function fingerprintError(error) {
-  if (error && (error.name === 'NotAllowedError' || error.name === 'AbortError')) return 'Empreinte annulée.';
-  return error?.message || 'Empreinte impossible sur ce téléphone.';
+  if (error && (error.name === 'NotAllowedError' || error.name === 'AbortError')) return t('toast.fpCancelled');
+  return error?.message || t('toast.fpImpossible');
 }
 
 async function decide(id, approve) {
@@ -612,9 +623,7 @@ async function decide(id, approve) {
       if (state.data.fingerprint) body.assertion = await fingerprintAssertion();
     }
     await api('POST', `/api/requests/${id}/decision`, body);
-    toast(approve
-      ? `Accepté ${durationText(request.kind, body.minutes)}. Le téléphone de ${request.deviceName} reçoit la réponse.`
-      : 'Demande refusée.');
+    toast(approve ? t('toast.accepted', durationText(request.kind, body.minutes), request.deviceName) : t('toast.refused'));
   } catch (error) {
     toast(error.status ? error.message : fingerprintError(error));
   } finally {
@@ -625,7 +634,7 @@ async function decide(id, approve) {
 
 async function enableFingerprint(button) {
   if (!window.PublicKeyCredential || !navigator.credentials) {
-    toast("Ce navigateur ne gère pas l'empreinte. Utilisez Chrome sur votre téléphone.");
+    toast(t('toast.fpUnsupported'));
     return;
   }
   button.disabled = true;
@@ -647,7 +656,7 @@ async function enableFingerprint(button) {
     });
     const response = credential.response;
     if (typeof response.getPublicKey !== 'function' || !response.getPublicKey()) {
-      throw new Error('Ce navigateur est trop ancien pour l\'empreinte. Mettez Chrome à jour.');
+      throw new Error(t('toast.fpOld'));
     }
     await api('POST', '/api/passkey', {
       id: credential.id,
@@ -655,7 +664,7 @@ async function enableFingerprint(button) {
       alg: response.getPublicKeyAlgorithm(),
       clientDataJSON: b64urlEncode(response.clientDataJSON),
     });
-    toast('Empreinte activée : elle sera demandée à chaque accord.');
+    toast(t('toast.fpOn'));
   } catch (error) {
     toast(error.status ? error.message : fingerprintError(error));
   } finally {
@@ -669,7 +678,7 @@ async function disableFingerprint(button) {
   try {
     const assertion = await fingerprintAssertion();
     await api('DELETE', '/api/passkey', { assertion });
-    toast('Empreinte désactivée.');
+    toast(t('toast.fpOff'));
   } catch (error) {
     toast(error.status ? error.message : fingerprintError(error));
   } finally {
@@ -680,21 +689,21 @@ async function disableFingerprint(button) {
 
 async function enableAlerts() {
   if (!('Notification' in window)) {
-    toast('Ce navigateur ne gère pas les alertes.');
+    toast(t('toast.alertsUnsupported'));
     return;
   }
   const permission = await Notification.requestPermission();
-  toast(permission === 'granted' ? 'Alertes activées.' : 'Alertes refusées.');
+  toast(permission === 'granted' ? t('toast.alertsOn') : t('toast.alertsOff'));
   render();
 }
 
 async function unlink(button) {
   const { id, name } = button.dataset;
-  if (!confirm(`Délier « ${name} » ? Ce téléphone ne pourra plus vous envoyer de demandes. La protection reste active sur le téléphone.`)) return;
+  if (!confirm(t('device.unlinkConfirm', name))) return;
   button.disabled = true;
   try {
     await api('DELETE', `/api/devices/${id}`);
-    toast('Téléphone délié.');
+    toast(t('device.unlinked'));
   } catch (error) {
     toast(error.message);
   }
@@ -709,7 +718,7 @@ async function copyLink() {
     field.select();
     document.execCommand('copy');
   }
-  toast('Lien copié.');
+  toast(t('linkModal.copied'));
 }
 
 document.addEventListener('click', (event) => {
@@ -733,10 +742,10 @@ document.addEventListener('click', (event) => {
     case 'link': return linkModal();
     case 'copy-link': return copyLink();
     case 'share-link':
-      return navigator.share({ title: 'GUARDIAN · Espace parent', url: connectionLink() }).catch(() => {});
+      return navigator.share({ title: t('page.title'), url: connectionLink() }).catch(() => {});
     case 'modal-close': return closeModal();
     case 'logout':
-      if (confirm('Se déconnecter ? Sans votre lien de connexion, vous ne pourrez plus revenir dans cet espace.')) forget();
+      if (confirm(t('logout.confirm'))) forget();
       return;
   }
 });
@@ -748,7 +757,7 @@ document.addEventListener('submit', async (event) => {
   const value = document.getElementById('login-link').value.trim();
   const match = /connexion=([A-Za-z0-9_-]{20,100})/.exec(value) || /^([A-Za-z0-9_-]{40,100})$/.exec(value);
   if (!match) {
-    toast('Lien non reconnu. Copiez le lien complet.');
+    toast(t('login.invalid'));
     return;
   }
   closeModal();
@@ -766,6 +775,7 @@ document.addEventListener('visibilitychange', () => {
 // --- Démarrage ---------------------------------------------------------------
 
 (async function start() {
+  applyStaticTexts();
   // Lien de connexion : https://…/#connexion=JETON (le jeton ne part jamais dans l'adresse envoyée au serveur).
   const fromLink = /connexion=([A-Za-z0-9_-]{20,100})/.exec(location.hash);
   if (fromLink) {

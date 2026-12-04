@@ -10,6 +10,7 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon.svg">
   <link rel="stylesheet" href="/style.css">
+  <script src="/i18n.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -18,19 +19,20 @@
       <a class="brand" href="/" aria-label="GUARDIAN, accueil">
         <img src="/icon.svg" alt="" width="32" height="32">
         <span class="brand-name">GUARDIAN</span>
-        <span class="brand-sub">Espace parent</span>
+        <span class="brand-sub" data-i18n="brand.sub">Espace parent</span>
       </a>
-      <span id="live" class="live" hidden><span class="dot"></span><span id="live-text">En direct</span></span>
+      <div class="topbar-right">
+        <span id="live" class="live" hidden><span class="dot"></span><span id="live-text">En direct</span></span>
+        <button id="lang" class="lang" type="button" aria-label="Passer en anglais">English</button>
+      </div>
     </div>
   </header>
 
   <main id="app" class="container" aria-live="polite">
-    <p class="loading">Chargement…</p>
+    <p class="loading" data-i18n="loading">Chargement…</p>
   </main>
 
-  <footer class="footer">
-    GUARDIAN · contrôle parental conçu au Cameroun · prototype de démonstration
-  </footer>
+  <footer class="footer" data-i18n="footer">GUARDIAN · contrôle parental conçu au Cameroun · prototype de démonstration</footer>
 
   <dialog id="modal" aria-labelledby="modal-title">
     <div id="modal-body"></div>

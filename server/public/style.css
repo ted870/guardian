@@ -69,6 +69,23 @@ button { font: inherit; }
 .brand img { border-radius: 8px; }
 .brand-name { font-weight: 800; letter-spacing: 0.06em; }
 .brand-sub { color: #c7d2fe; font-size: 14px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.lang {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lang:hover { background: rgba(255, 255, 255, 0.16); }
+.lang:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+@media (max-width: 400px) {
+  .brand-sub { display: none; }
+}
 .live {
   display: inline-flex;
   align-items: center;
@@ -76,6 +93,7 @@ button { font: inherit; }
   font-size: 13px;
   color: #d1fae5;
 }
+.live[hidden] { display: none; }
 .live .dot {
   width: 8px;
   height: 8px;
