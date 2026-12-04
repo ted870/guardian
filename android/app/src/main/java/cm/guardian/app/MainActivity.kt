@@ -135,6 +135,7 @@ class MainActivity : Activity() {
             requireParent { if (remote.isPaired) confirmUnlink() else linkDialog() }
         }
         findViewById<View>(R.id.language_switch).setOnClickListener { Language.toggle(this) }
+        findViewById<TextView>(R.id.footer).text = getString(R.string.footer, appVersion())
         toggle.setOnClickListener { onToggle() }
         checkButton.setOnClickListener { onCheck() }
         parentOpen.setOnClickListener { askPin { render() } }
@@ -450,6 +451,15 @@ class MainActivity : Activity() {
         is IOException -> getString(R.string.no_connection)
         else -> error.message ?: error.javaClass.simpleName
     }
+
+    /** Numéro de version affiché en bas de l'écran (utile pour vérifier ce qui est installé). */
+    @Suppress("DEPRECATION")
+    private fun appVersion(): String =
+        try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        } catch (e: Exception) {
+            ""
+        }
 
     private fun parentSpaceHost(): String = Uri.parse(RemoteApi.BASE_URL).host ?: RemoteApi.BASE_URL
 
