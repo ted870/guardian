@@ -2,6 +2,7 @@ package cm.guardian.app
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.net.ConnectivityManager
@@ -97,6 +98,11 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        // Langue choisie dans l'appli (français ou anglais).
+        super.attachBaseContext(Language.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -128,6 +134,7 @@ class MainActivity : Activity() {
         linkButton.setOnClickListener {
             requireParent { if (remote.isPaired) confirmUnlink() else linkDialog() }
         }
+        findViewById<View>(R.id.language_switch).setOnClickListener { Language.toggle(this) }
         toggle.setOnClickListener { onToggle() }
         checkButton.setOnClickListener { onCheck() }
         parentOpen.setOnClickListener { askPin { render() } }
