@@ -49,7 +49,7 @@
     <string name="screen_off">❌ Screen reading off: text is not filtered and GUARDIAN can be uninstalled. Turn it on in parent mode.</string>
     <string name="screen_button">Turn on screen reading</string>
     <string name="screen_consent_title">Screen reading</string>
-    <string name="screen_consent_message">GUARDIAN will use Android\\'s accessibility service to:\n\n• read the text shown in apps and hide sexually explicit content;\n• prevent GUARDIAN from being uninstalled or turned off without the parent code.\n\nThe text is analysed only on this phone. It is never stored or sent to GUARDIAN or anyone else.\n\nDo you agree?</string>
+    <string name="screen_consent_message">GUARDIAN will use Android\'s accessibility service to:\n\n• read the text shown in apps and hide sexually explicit content;\n• prevent GUARDIAN from being uninstalled or turned off without the parent code.\n\nThe text is analysed only on this phone. It is never stored or sent to GUARDIAN or anyone else.\n\nDo you agree?</string>
     <string name="screen_consent_accept">I agree</string>
     <string name="screen_consent_refuse">Decline</string>
     <string name="screen_guide_title">Turn on GUARDIAN in accessibility</string>
@@ -64,7 +64,7 @@
     <string name="block_leave">Leave</string>
     <string name="gestures_button">Gesture collection (behavioral AI)</string>
     <string name="gestures_title">Gesture collection</string>
-    <string name="gestures_intro">For GUARDIAN\\'s behavioral AI, which learns to tell a child from a parent.\n\nUse only with a signed consent form. Only touches on the exercise screen are recorded, with an ID: never a name. The session takes about 10 minutes: 20 codes to type, each followed by a swipe.</string>
+    <string name="gestures_intro">For GUARDIAN\'s behavioral AI, which learns to tell a child from a parent.\n\nUse only with a signed consent form. Only touches on the exercise screen are recorded, with an ID: never a name. The session takes about 10 minutes: 20 codes to type, each followed by a swipe.</string>
     <string name="gestures_role_parent">Parent (P)</string>
     <string name="gestures_role_child">Child (E)</string>
     <string name="gestures_number_hint">Participant number (1 to 99)</string>
@@ -100,7 +100,7 @@
         <item>Left</item>
         <item>Both</item>
     </string-array>
-    <string name="private_dns_warning">This phone\\'s “Private DNS” bypasses GUARDIAN. Turn it off: Settings → Connections → More connection settings → Private DNS → Off (or Automatic).</string>
+    <string name="private_dns_warning">This phone\'s “Private DNS” bypasses GUARDIAN. Turn it off: Settings → Connections → More connection settings → Private DNS → Off (or Automatic).</string>
     <string name="what_it_does_title">What GUARDIAN does</string>
     <string name="what_it_does">• Blocks adult and malicious websites.\n• Forces YouTube Restricted Mode, in the app and in the browser.\n• Forces SafeSearch on Google, Bing and DuckDuckGo.\n• Stops browsers from bypassing the filter with encrypted DNS.\n\nAfter turning it on, close and reopen Chrome and YouTube so they pick it up.\n\nTikTok: turn on Restricted Mode in TikTok → Profile → Settings → Family Pairing.</string>
     <string name="privacy">GUARDIAN only sees the names of the websites requested, not their content. Names are checked by Cloudflare for Families; GUARDIAN stores nothing.</string>
