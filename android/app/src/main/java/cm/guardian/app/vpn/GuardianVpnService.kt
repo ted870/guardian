@@ -20,6 +20,7 @@ import cm.guardian.app.dns.SiteAllowList
 import cm.guardian.app.net.Ipv4
 import cm.guardian.app.net.UdpPacket
 import cm.guardian.app.parent.ProtectionEvents
+import cm.guardian.app.parent.ProtectionState
 import cm.guardian.app.remote.RemoteStore
 import cm.guardian.app.remote.RemoteSync
 import java.io.FileInputStream
@@ -65,9 +66,14 @@ class GuardianVpnService : VpnService() {
         /** Fréquence des nouvelles envoyées à l'espace parent (et des réponses reçues). */
         private const val SYNC_EVERY_MINUTES = 5L
 
+        /** Le tunnel est ouvert (il peut l'être pendant une pause, avec le VPN toujours activé). */
         @Volatile
         var isRunning = false
             private set
+
+        /** Le filtrage agit vraiment : tunnel ouvert et pas de pause du parent. */
+        fun isProtecting(context: android.content.Context): Boolean =
+            isRunning && !ProtectionState.isPaused(context)
 
         /** VPN permanent activé dans les paramètres d'Android (null : inconnu, avant Android 10). */
         @Volatile
@@ -91,19 +97,36 @@ class GuardianVpnService : VpnService() {
     private var syncer: ScheduledExecutorService? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            stopVpn()
-            stopSelf()
-            return START_NOT_STICKY
+        when (intent?.action) {
+            ACTION_STOP -> {
+                // Le parent désactive : la pause est gardée, même si Android relance le service.
+                ProtectionState.setPaused(this, true)
+                if (!alwaysOnNow()) {
+                    stopVpn()
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+                // VPN toujours activé : Android relancerait aussitôt GUARDIAN. Le tunnel
+                // reste ouvert, mais les requêtes passent sans filtrage (voir respond).
+                Log.i(TAG, "Protection en pause (VPN toujours activé)")
+            }
+            ACTION_START -> ProtectionState.setPaused(this, false)
+            // Démarrage par le système (VPN toujours activé, redémarrage) : la pause est respectée.
+            else -> if (ProtectionState.isPaused(this) && !alwaysOnNow()) {
+                stopSelf()
+                return START_NOT_STICKY
+            }
         }
-        // ACTION_START, ou démarrage par le système (VPN « toujours activé »).
         startVpn()
         return START_STICKY
     }
 
+    private fun alwaysOnNow(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isAlwaysOn
+
     /** Le VPN a été coupé hors de GUARDIAN (paramètres du téléphone, autre VPN). */
     override fun onRevoke() {
-        ProtectionEvents(this).recordCut()
+        // Une coupure pendant une pause voulue par le parent n'est pas une alerte.
+        if (!ProtectionState.isPaused(this)) ProtectionEvents(this).recordCut()
         stopVpn()
         // Prévenir le parent tout de suite, si le téléphone est relié.
         val context = applicationContext
@@ -236,6 +259,8 @@ class GuardianVpnService : VpnService() {
 
     /** Applique [FilterPolicy] à la requête ; null si aucun serveur n'a répondu. */
     private fun respond(query: ByteArray): ByteArray? {
+        // Pause demandée par le parent : aucun filtrage.
+        if (ProtectionState.isPaused(this)) return forward(query, UNFILTERED_SERVERS)
         val question = Dns.parseQuery(query) ?: return forward(query)
         return when (val decision = FilterPolicy.decide(question.name)) {
             Decision.Allow ->

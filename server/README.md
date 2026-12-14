@@ -7,6 +7,7 @@ Avec ce serveur, l'enfant demande depuis son téléphone et le parent répond de
 - **Côté enfant**, dans l'appli Android : « Demander à mon parent » permet de demander l'ouverture des réglages (mode Parent) ou le déblocage d'un site.
 - **Côté parent**, dans l'espace parent web : il accepte ou refuse et choisit une durée (5 à 30 min pour le mode Parent ; 1 heure, 1 jour ou toujours pour un site). Il peut exiger son **empreinte** pour chaque accord.
 - **L'accord s'applique sur le téléphone en quelques secondes.** Le mode Parent s'ouvre, ou le site est résolu sans filtrage familial pendant la durée choisie.
+- **Mots à bloquer.** Le parent ajoute ses propres mots (100 au plus), depuis l'espace parent ou dans l'appli en mode Parent. Tout écran qui contient l'un d'eux est masqué sur le téléphone de l'enfant. Le téléphone reçoit la liste à chaque synchronisation.
 
 ## Ce que le serveur reçoit, et ce qu'il ne reçoit jamais
 
@@ -15,6 +16,7 @@ Avec ce serveur, l'enfant demande depuis son téléphone et le parent répond de
 | Les demandes de l'enfant (type, nom du site, motif facultatif) | Le contenu affiché à l'écran, les messages, l'historique de navigation |
 | L'état de la protection : filtrage actif, lecture de l'écran active, coupure | Le nom de famille, l'adresse, l'e-mail du parent |
 | Le nom donné au téléphone (par exemple « Téléphone de Kemi ») | Le code parent |
+| Les mots à bloquer écrits par le parent dans l'espace parent | Les mots ajoutés dans l'appli : ils restent sur le téléphone |
 
 Le parent n'a ni compte ni mot de passe. Un jeton secret reste dans son navigateur, et le serveur n'en garde que l'empreinte SHA-256. L'historique est effacé au bout de 30 jours.
 
@@ -35,7 +37,7 @@ Il faut Node.js. La première fois, lancez `npm install` dans `server/`.
 cd server
 npm run db:local     # crée la base locale
 npm run dev          # http://127.0.0.1:8787
-npm run smoke        # 36 vérifications de bout en bout (dans un autre terminal)
+npm run smoke        # 46 vérifications de bout en bout (dans un autre terminal)
 ```
 
 ## Déployer sur Cloudflare

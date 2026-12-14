@@ -6,6 +6,14 @@
     <!-- Détecter le « DNS privé » d'Android, qui contournerait le filtrage. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Reconnaître l'écran d'accueil, que les mots du parent ne doivent pas masquer. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

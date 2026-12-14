@@ -151,4 +151,20 @@
     <string name="unlinked_by_parent">The parent unlinked this phone from their space.</string>
     <string name="no_connection">no Internet connection</string>
     <string name="language_switch">🌐 Français</string>
+    <string name="close">Close</string>
+    <string name="status_paused_detail">Turned off by the parent. Nothing is filtered until they turn it back on.</string>
+    <string name="words_button">Words to block</string>
+    <string name="words_title">Words to block</string>
+    <string name="words_intro">Any screen containing one of these words is hidden, in every app. Only the whole word counts: “fire” does not hide “firefox”. Tap a word to remove it.</string>
+    <string name="words_none">No word added yet.</string>
+    <string name="words_item">✕  %1$s</string>
+    <string name="words_remote">Added from the parent space (remove them there): %1$s</string>
+    <string name="words_hint">New word or phrase</string>
+    <string name="words_add">Add</string>
+    <string name="words_added">“%1$s” will be hidden.</string>
+    <string name="words_already">This word is already in the list.</string>
+    <string name="words_full">The list is full (%1$d words at most).</string>
+    <string name="words_invalid">Type a word of at least 2 letters (40 characters at most).</string>
+    <string name="words_remove_confirm">Remove “%1$s” from the words to block?</string>
+    <string name="words_remove">Remove</string>
 </resources>
