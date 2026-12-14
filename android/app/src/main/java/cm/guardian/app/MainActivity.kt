@@ -31,12 +31,14 @@ import cm.guardian.app.parent.ParentSession
 import cm.guardian.app.parent.PinCheck
 import cm.guardian.app.parent.PinHash
 import cm.guardian.app.parent.ProtectionEvents
+import cm.guardian.app.parent.ProtectionState
 import cm.guardian.app.remote.RemoteApi
 import cm.guardian.app.remote.RemoteException
 import cm.guardian.app.remote.RemoteRequest
 import cm.guardian.app.remote.RemoteStore
 import cm.guardian.app.remote.RemoteSync
 import cm.guardian.app.remote.SyncResult
+import cm.guardian.app.text.CustomWords
 import cm.guardian.app.vpn.GuardianVpnService
 import java.io.IOException
 import java.util.Date
@@ -76,7 +78,8 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var statusDetail: TextView
     private lateinit var statusIcon: ImageView
-    private var shownRunning: Boolean? = null
+    /** État affiché dans l'en-tête : protégé, en pause (parent), ou non protégé. */
+    private var shownState: Int? = null
     private lateinit var counters: TextView
     private lateinit var screenStatus: TextView
     private lateinit var privateDnsWarning: TextView
@@ -142,6 +145,7 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.change_pin).setOnClickListener { createPin(R.string.pin_change_title) {} }
         findViewById<Button>(R.id.always_on).setOnClickListener { showAlwaysOnGuide() }
         findViewById<Button>(R.id.screen_setup).setOnClickListener { showScreenConsent() }
+        findViewById<Button>(R.id.blocked_words).setOnClickListener { requireParent { showWords() } }
         findViewById<Button>(R.id.gestures).setOnClickListener {
             requireParent { startActivity(Intent(this, GestureCollectionActivity::class.java)) }
         }
@@ -166,7 +170,7 @@ class MainActivity : Activity() {
 
     private fun onToggle() {
         when {
-            GuardianVpnService.isRunning -> requireParent { stopProtection() }
+            GuardianVpnService.isProtecting(this) -> requireParent { stopProtection() }
             !pin.isSet -> createPin(R.string.pin_create_title) { startProtection() }
             else -> startProtection()
         }
@@ -494,6 +498,79 @@ class MainActivity : Activity() {
             .show()
     }
 
+    // --- Mots à bloquer ---------------------------------------------------------
+
+    /**
+     * Liste des mots choisis par le parent : ajouter un mot, toucher un mot pour le retirer.
+     * Les mots ajoutés depuis l'espace parent web s'affichent à part et se retirent là-bas.
+     */
+    private fun showWords() {
+        val density = resources.displayMetrics.density
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        lateinit var dialog: AlertDialog
+
+        fun line(text: String, color: Int) = TextView(this).apply {
+            this.text = text
+            textSize = 16f
+            setTextColor(getColor(color))
+            val pad = (10 * density).toInt()
+            setPadding(0, pad, 0, pad)
+        }
+
+        list.addView(line(getString(R.string.words_intro), R.color.ink_2).apply { textSize = 14f })
+        val local = CustomWords.local(this)
+        if (local.isEmpty()) list.addView(line(getString(R.string.words_none), R.color.ink_2))
+        for (word in local) {
+            list.addView(
+                line(getString(R.string.words_item, word), R.color.ink).apply {
+                    setOnClickListener {
+                        dialog.dismiss()
+                        confirmRemoveWord(word)
+                    }
+                },
+            )
+        }
+        val remote = CustomWords.remote(this)
+        if (remote.isNotEmpty()) {
+            list.addView(line(getString(R.string.words_remote, remote.joinToString(", ")), R.color.ink_2).apply { textSize = 14f })
+        }
+        val field = EditText(this).apply {
+            setHint(R.string.words_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            isSingleLine = true
+            filters = arrayOf(InputFilter.LengthFilter(CustomWords.MAX_LENGTH))
+        }
+        list.addView(field)
+
+        dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.words_title)
+            .setView(android.widget.ScrollView(this).apply { addView(wrap(list)) })
+            .setPositiveButton(R.string.words_add) { _, _ ->
+                val word = field.text.toString()
+                val message = when (CustomWords.add(this, word)) {
+                    CustomWords.AddResult.ADDED -> getString(R.string.words_added, CustomWords.clean(word))
+                    CustomWords.AddResult.ALREADY -> getString(R.string.words_already)
+                    CustomWords.AddResult.FULL -> getString(R.string.words_full, CustomWords.MAX_WORDS)
+                    CustomWords.AddResult.INVALID -> getString(R.string.words_invalid)
+                }
+                toast(message)
+                showWords()
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
+
+    private fun confirmRemoveWord(word: String) {
+        AlertDialog.Builder(this)
+            .setMessage(getString(R.string.words_remove_confirm, word))
+            .setPositiveButton(R.string.words_remove) { _, _ ->
+                CustomWords.remove(this, word)
+                showWords()
+            }
+            .setNegativeButton(R.string.cancel) { _, _ -> showWords() }
+            .show()
+    }
+
     /** Avertissement et consentement exigés par Google Play avant d'activer l'accessibilité. */
     private fun showScreenConsent() {
         AlertDialog.Builder(this)
@@ -549,12 +626,20 @@ class MainActivity : Activity() {
     // --- Affichage --------------------------------------------------------
 
     private fun render() {
-        val running = GuardianVpnService.isRunning
-        if (shownRunning != running) {
+        val running = GuardianVpnService.isProtecting(this)
+        val paused = !running && ProtectionState.isPaused(this)
+        val headerState = if (running) 1 else if (paused) 2 else 0
+        if (shownState != headerState) {
             // En-tête : grand rond vert (protégé) ou rouge (non protégé).
-            shownRunning = running
+            shownState = headerState
             status.setText(if (running) R.string.status_on else R.string.status_off)
-            statusDetail.setText(if (running) R.string.status_on_detail else R.string.status_off_detail)
+            statusDetail.setText(
+                when {
+                    running -> R.string.status_on_detail
+                    paused -> R.string.status_paused_detail
+                    else -> R.string.status_off_detail
+                },
+            )
             statusIcon.setImageResource(if (running) R.drawable.ic_check else R.drawable.ic_alert)
             statusIcon.setBackgroundResource(if (running) R.drawable.bg_status_on else R.drawable.bg_status_off)
             toggle.setText(if (running) R.string.action_stop else R.string.action_start)
@@ -611,7 +696,7 @@ class MainActivity : Activity() {
         if (parentMode) {
             // Le parent a vu l'alerte de coupure : elle disparaît.
             if (cutAt != null) events.acknowledge()
-            alwaysOnStatus.text = alwaysOnText(running)
+            alwaysOnStatus.text = alwaysOnText(GuardianVpnService.isRunning)
         }
     }
 

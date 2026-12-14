@@ -5,6 +5,7 @@ import cm.guardian.app.a11y.GuardianAccessibilityService
 import cm.guardian.app.dns.SiteAllowList
 import cm.guardian.app.parent.ParentSession
 import cm.guardian.app.parent.ProtectionEvents
+import cm.guardian.app.text.CustomWords
 import cm.guardian.app.vpn.GuardianVpnService
 import org.json.JSONArray
 import org.json.JSONObject
@@ -48,7 +49,7 @@ object RemoteSync {
         val toReport = store.toReport
         val body = JSONObject()
             .put("version", appVersion(context))
-            .put("vpn", GuardianVpnService.isRunning)
+            .put("vpn", GuardianVpnService.isProtecting(context))
             .put("screen", GuardianAccessibilityService.isRunning)
             .put("cutAt", ProtectionEvents(context).lastCutEver ?: JSONObject.NULL)
             .put("applied", JSONArray(toReport.toList()))
@@ -56,10 +57,18 @@ object RemoteSync {
             RemoteApi.post("/api/device/sync", token, body)
         } catch (e: RemoteException) {
             // Le parent a délié ce téléphone : on oublie la liaison.
-            if (e.status == 401) store.clear()
+            if (e.status == 401) {
+                store.clear()
+                CustomWords.setRemote(context, emptyList())
+            }
             throw e
         }
         store.reported(toReport)
+
+        // Mots à bloquer ajoutés dans l'espace parent (absents si le serveur est plus ancien).
+        response.optJSONArray("words")?.let { words ->
+            CustomWords.setRemote(context, (0 until words.length()).map { words.optString(it) })
+        }
 
         val requests = parse(response.optJSONArray("requests"))
         val applied = requests.filter { it.status == RemoteRequest.APPROVED && it.usable && !store.isApplied(it.id) }
@@ -93,6 +102,8 @@ object RemoteSync {
             if (e.status != 401) throw e
         }
         store.clear()
+        // Les mots de cet espace parent ne s'appliquent plus.
+        CustomWords.setRemote(context, emptyList())
     }
 
     private fun apply(context: Context, request: RemoteRequest) {

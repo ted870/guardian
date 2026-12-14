@@ -5,6 +5,7 @@
  * le parent répond depuis son propre téléphone, dans l'espace parent web.
  * Le serveur ne reçoit jamais le contenu vu par l'enfant : seulement ses demandes
  * et l'état de la protection (VPN actif, lecture de l'écran active, coupure).
+ * Dans l'autre sens, il transmet les réponses du parent et ses mots à bloquer.
  */
 import {
   b64urlEncode,
@@ -43,6 +44,8 @@ const CHALLENGE_TTL = 2 * MINUTE;
 const HISTORY_KEPT = 30 * 24 * 60 * MINUTE;
 const DEVICE_WINDOW = 24 * 60 * MINUTE; // demandes renvoyées au téléphone
 const MAX_PENDING_PER_DEVICE = 5;
+const MAX_WORDS = 100; // mots à bloquer par espace parent
+const WORD_MAX_LENGTH = 40;
 
 /** Durées proposées au parent ; 0 = toujours (site). */
 const DURATIONS: Record<string, { allowed: number[]; fallback: number }> = {
@@ -119,6 +122,26 @@ function cleanText(input: unknown, max: number): string | null {
   if (typeof input !== 'string') return null;
   const text = input.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
   return text || null;
+}
+
+/**
+ * Mot à bloquer : espaces réduits, minuscules, 2 à 40 caractères, au moins deux
+ * lettres ou chiffres. Le téléphone le compare au texte de l'écran, sous forme
+ * normalisée (sans accents ni ponctuation).
+ */
+export function cleanWord(input: unknown): string | null {
+  if (typeof input !== 'string') return null;
+  const word = input.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (word.length > WORD_MAX_LENGTH) return null;
+  const letters = word.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+  return letters >= 2 ? word : null;
+}
+
+async function familyWords(db: D1, familyId: string): Promise<string[]> {
+  const rows = await db.prepare('SELECT word FROM blocked_words WHERE family_id = ? ORDER BY word')
+    .bind(familyId)
+    .all<{ word: string }>();
+  return rows.results.map((r) => r.word);
 }
 
 function effectiveStatus(row: { status: string; created_at: number }, now: number): string {
@@ -253,6 +276,7 @@ async function familyOverview(request: Request, env: Env, now: number): Promise<
   return json({
     now,
     fingerprint: !!family.passkey_id,
+    words: await familyWords(env.DB, family.id),
     devices: devices.results.map((d) => ({
       id: d.id,
       name: d.name,
@@ -330,6 +354,34 @@ async function decide(request: Request, env: Env, id: string, now: number): Prom
     .run();
   if (result.meta.changes !== 1) throw new HttpError(409, 'already_decided', 'Déjà répondu.');
   return json({ ok: true, status: approve ? 'approved' : 'refused', minutes });
+}
+
+async function addWord(request: Request, env: Env, now: number): Promise<Response> {
+  const family = await parent(request, env);
+  const input = await body<{ word?: string }>(request);
+  const word = cleanWord(input.word);
+  if (!word) throw new HttpError(400, 'bad_word', 'Écrivez un mot d\'au moins 2 lettres (40 caractères au plus).');
+  const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM blocked_words WHERE family_id = ?')
+    .bind(family.id)
+    .first<{ n: number }>();
+  if ((count?.n ?? 0) >= MAX_WORDS) {
+    throw new HttpError(409, 'too_many_words', `La liste est pleine (${MAX_WORDS} mots au plus).`);
+  }
+  // Ajouter un mot rend la protection plus stricte : l'empreinte n'est pas demandée.
+  await env.DB.prepare('INSERT OR IGNORE INTO blocked_words (family_id, word, created_at) VALUES (?, ?, ?)')
+    .bind(family.id, word, now)
+    .run();
+  return json({ ok: true, word, words: await familyWords(env.DB, family.id) }, 201);
+}
+
+async function removeWord(request: Request, env: Env): Promise<Response> {
+  const family = await parent(request, env);
+  const input = await body<{ word?: string }>(request);
+  const word = cleanWord(input.word);
+  if (word) {
+    await env.DB.prepare('DELETE FROM blocked_words WHERE family_id = ? AND word = ?').bind(family.id, word).run();
+  }
+  return json({ ok: true, words: await familyWords(env.DB, family.id) });
 }
 
 async function newChallenge(request: Request, env: Env, now: number): Promise<Response> {
@@ -492,6 +544,7 @@ async function sync(request: Request, env: Env, now: number): Promise<Response> 
     }>();
   return json({
     name: self.name,
+    words: await familyWords(env.DB, self.family_id),
     requests: rows.results.map((r) => {
       const status = effectiveStatus(r, now);
       // Un accord « mode Parent » ne vaut que quelques minutes après la réponse.
@@ -519,6 +572,8 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (path === '/api/pairing-codes' && method === 'POST') return createPairingCode(request, env, now);
   if ((m = /^\/api\/devices\/([0-9a-f-]{36})$/.exec(path)) && method === 'DELETE') return removeDevice(request, env, m[1]);
   if ((m = /^\/api\/requests\/([0-9a-f-]{36})\/decision$/.exec(path)) && method === 'POST') return decide(request, env, m[1], now);
+  if (path === '/api/words' && method === 'POST') return addWord(request, env, now);
+  if (path === '/api/words' && method === 'DELETE') return removeWord(request, env);
   if (path === '/api/passkey/challenge' && method === 'POST') return newChallenge(request, env, now);
   if (path === '/api/passkey' && method === 'POST') return registerPasskey(request, env, now);
   if (path === '/api/passkey' && method === 'DELETE') return removePasskey(request, env, now);
