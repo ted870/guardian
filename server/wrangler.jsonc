@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Adresse : guardian.<sous-domaine>.workers.dev
+  "name": "guardian",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Espace parent (HTML, CSS, JS) servi tel quel ; /api/* passe par le code serveur.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "guardian",
+      // Base créée le 4 décembre 2026 (région Europe de l'Ouest).
+      "database_id": "2505c183-2479-449b-a5bb-619c4509c972",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

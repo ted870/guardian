@@ -1,196 +1,291 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/counters"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#F1F4F9"
-            android:lineSpacingMultiplier="1.3"
-            android:padding="12dp"
-            android:textColor="#1F2937"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/screen_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textSize="14sp" />
-
-        <Button
-            android:id="@+id/toggle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:minHeight="56dp"
-            android:textSize="17sp" />
-
-        <Button
-            android:id="@+id/check"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:minHeight="56dp"
-            android:text="@string/action_check"
-            android:textSize="17sp" />
-
-        <TextView
-            android:id="@+id/check_result"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:lineSpacingMultiplier="1.3"
-            android:textColor="#1F2937"
-            android:textSize="16sp"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/private_dns_warning"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="#FFF4E5"
-            android:padding="12dp"
-            android:text="@string/private_dns_warning"
-            android:textColor="#663C00"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/cut_warning"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="#FDECEA"
-            android:padding="12dp"
-            android:textColor="#7A1A12"
-            android:visibility="gone" />
-
-        <!-- Mode Parent -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="@string/parent_title"
-            android:textSize="17sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/parent_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textColor="#1F2937"
-            android:textSize="15sp" />
-
-        <Button
-            android:id="@+id/parent_open"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:minHeight="56dp"
-            android:text="@string/parent_open"
-            android:textSize="17sp" />
-
+        <!-- En-tête : état de la protection en grand -->
         <LinearLayout
-            android:id="@+id/parent_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_header"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="30dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shield_logo" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.14"
+                    android:text="@string/app_name"
+                    android:textColor="@android:color/white"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <!-- Changer de langue : français / anglais -->
+                <TextView
+                    android:id="@+id/language_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_btn_on_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:minHeight="40dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="@string/language_switch"
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/status_icon"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="22dp"
+                android:background="@drawable/bg_status_off"
+                android:contentDescription="@null"
+                android:padding="34dp"
+                android:src="@drawable/ic_alert" />
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:textColor="@android:color/white"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/status_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.2"
+                android:textColor="@color/on_dark_2"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/toggle"
+                style="@style/Guardian.Button.Green"
+                android:layout_marginTop="22dp" />
+        </LinearLayout>
+
+        <!-- Contenu -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="gone">
-
-            <Button
-                android:id="@+id/screen_setup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="56dp"
-                android:text="@string/screen_button"
-                android:textSize="17sp" />
-
-            <Button
-                android:id="@+id/always_on"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="56dp"
-                android:text="@string/always_on_button"
-                android:textSize="17sp" />
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="28dp">
 
             <TextView
-                android:id="@+id/always_on_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="#1F2937"
-                android:textSize="14sp" />
+                android:id="@+id/private_dns_warning"
+                style="@style/Guardian.Body"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_warn"
+                android:padding="16dp"
+                android:text="@string/private_dns_warning"
+                android:textColor="#FF663C00"
+                android:visibility="gone" />
 
-            <Button
-                android:id="@+id/gestures"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="56dp"
-                android:text="@string/gestures_button"
-                android:textSize="17sp" />
+            <TextView
+                android:id="@+id/cut_warning"
+                style="@style/Guardian.Body"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_danger"
+                android:padding="16dp"
+                android:textColor="#FF7A1A12"
+                android:visibility="gone" />
 
-            <Button
-                android:id="@+id/change_pin"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="56dp"
-                android:text="@string/pin_change_button"
-                android:textSize="17sp" />
+            <!-- Demander à mon parent (téléphone relié à l'espace parent) -->
+            <LinearLayout
+                android:id="@+id/ask_panel"
+                style="@style/Guardian.Card"
+                android:visibility="gone">
 
-            <Button
-                android:id="@+id/parent_close"
+                <TextView
+                    style="@style/Guardian.SectionTitle"
+                    android:drawableStart="@drawable/ic_chat"
+                    android:text="@string/ask_title" />
+
+                <TextView
+                    android:id="@+id/ask_status"
+                    style="@style/Guardian.Box" />
+
+                <Button
+                    android:id="@+id/ask_parent_mode"
+                    style="@style/Guardian.Button"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/ask_parent_mode" />
+
+                <Button
+                    android:id="@+id/ask_site"
+                    style="@style/Guardian.Button.Secondary"
+                    android:text="@string/ask_site" />
+            </LinearLayout>
+
+            <!-- Activité de la protection -->
+            <LinearLayout style="@style/Guardian.Card">
+
+                <TextView
+                    style="@style/Guardian.SectionTitle"
+                    android:drawableStart="@drawable/ic_activity"
+                    android:text="@string/activity_title" />
+
+                <TextView
+                    android:id="@+id/counters"
+                    style="@style/Guardian.Box" />
+
+                <TextView
+                    android:id="@+id/screen_status"
+                    style="@style/Guardian.Body"
+                    android:layout_marginTop="12dp"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/check"
+                    style="@style/Guardian.Button.Secondary"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/action_check" />
+
+                <TextView
+                    android:id="@+id/check_result"
+                    style="@style/Guardian.Body"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Mode Parent -->
+            <LinearLayout style="@style/Guardian.Card">
+
+                <TextView
+                    style="@style/Guardian.SectionTitle"
+                    android:drawableStart="@drawable/ic_lock"
+                    android:text="@string/parent_title" />
+
+                <TextView
+                    android:id="@+id/parent_status"
+                    style="@style/Guardian.Body" />
+
+                <Button
+                    android:id="@+id/parent_open"
+                    style="@style/Guardian.Button"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/parent_open" />
+
+                <LinearLayout
+                    android:id="@+id/parent_panel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/link_status"
+                        style="@style/Guardian.Box"
+                        android:textSize="14sp" />
+
+                    <Button
+                        android:id="@+id/link_parent"
+                        style="@style/Guardian.Button"
+                        android:text="@string/link_button" />
+
+                    <Button
+                        android:id="@+id/screen_setup"
+                        style="@style/Guardian.Button.Secondary"
+                        android:text="@string/screen_button" />
+
+                    <Button
+                        android:id="@+id/always_on"
+                        style="@style/Guardian.Button.Secondary"
+                        android:text="@string/always_on_button" />
+
+                    <TextView
+                        android:id="@+id/always_on_status"
+                        style="@style/Guardian.Body"
+                        android:layout_marginTop="6dp"
+                        android:textSize="14sp" />
+
+                    <Button
+                        android:id="@+id/gestures"
+                        style="@style/Guardian.Button.Secondary"
+                        android:text="@string/gestures_button" />
+
+                    <Button
+                        android:id="@+id/change_pin"
+                        style="@style/Guardian.Button.Secondary"
+                        android:text="@string/pin_change_button" />
+
+                    <Button
+                        android:id="@+id/parent_close"
+                        style="@style/Guardian.Button.Danger"
+                        android:text="@string/parent_close" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Ce que fait GUARDIAN -->
+            <LinearLayout style="@style/Guardian.Card">
+
+                <TextView
+                    style="@style/Guardian.SectionTitle"
+                    android:drawableStart="@drawable/ic_info"
+                    android:text="@string/what_it_does_title" />
+
+                <TextView
+                    style="@style/Guardian.Body"
+                    android:text="@string/what_it_does" />
+
+                <TextView
+                    style="@style/Guardian.Body"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_soft"
+                    android:padding="14dp"
+                    android:text="@string/privacy"
+                    android:textColor="@color/ink_3"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="56dp"
-                android:text="@string/parent_close"
-                android:textSize="17sp" />
+                android:layout_marginTop="22dp"
+                android:gravity="center"
+                android:id="@+id/footer"
+                android:textColor="@color/ink_3"
+                android:textSize="12sp" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="@string/what_it_does_title"
-            android:textSize="17sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:lineSpacingMultiplier="1.2"
-            android:text="@string/what_it_does"
-            android:textSize="15sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:lineSpacingMultiplier="1.2"
-            android:text="@string/privacy"
-            android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>
