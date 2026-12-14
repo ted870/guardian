@@ -63,6 +63,44 @@
     <string name="block_setting_title">Réglage protégé</string>
     <string name="block_setting_message">Ce réglage concerne GUARDIAN. Demandez à votre parent d\'ouvrir le mode Parent.</string>
     <string name="block_leave">Quitter</string>
+    <string name="gestures_button">Collecte des gestes (IA comportementale)</string>
+    <string name="gestures_title">Collecte des gestes</string>
+    <string name="gestures_intro">Pour l\'IA comportementale de GUARDIAN, qui apprend à reconnaître un enfant d\'un parent.\n\nÀ utiliser uniquement avec le formulaire de consentement signé. Seuls les touchers sur l\'écran d\'exercice sont enregistrés, avec un identifiant : jamais de nom. La séance dure environ 10 minutes : 20 codes à taper, chacun suivi d\'un glissement.</string>
+    <string name="gestures_role_parent">Parent (P)</string>
+    <string name="gestures_role_child">Enfant (E)</string>
+    <string name="gestures_number_hint">Numéro du participant (1 à 99)</string>
+    <string name="gestures_age_label">Tranche d\'âge</string>
+    <string name="gestures_hand_label">Main utilisée</string>
+    <string name="gestures_consent">Le formulaire de consentement est signé (et l\'accord de l\'enfant recueilli)</string>
+    <string name="gestures_start">Commencer la séance</string>
+    <string name="gestures_invalid">Choisissez Parent ou Enfant, un numéro de 1 à 99, et cochez le consentement.</string>
+    <string name="gestures_progress">Exercice %1$d sur %2$d</string>
+    <string name="gestures_type_code">Tapez ce code :</string>
+    <string name="gestures_wrong">Code incorrect, recommencez.</string>
+    <string name="gestures_swipe">Glissez le curseur jusqu\'au bout pour valider</string>
+    <string name="gestures_done_title">Séance terminée</string>
+    <string name="gestures_done_message">%1$d points de toucher enregistrés pour %2$s.\n\nFichier : %3$s\n\nEnvoyez-le à l\'équipe IA avec le bouton Partager, ou copiez-le par câble USB depuis le dossier Download.</string>
+    <string name="gestures_share">Partager le fichier</string>
+    <string name="gestures_finish">Terminer</string>
+    <string name="gestures_save_error">impossible d\'enregistrer le fichier</string>
+    <string name="gestures_abandon_title">Abandonner la séance ?</string>
+    <string name="gestures_abandon_message">Les touchers de cette séance seront perdus.</string>
+    <string name="gestures_abandon">Abandonner</string>
+    <string name="gestures_continue">Continuer</string>
+    <string-array name="gestures_age_bands">
+        <item>6 à 9 ans</item>
+        <item>10 à 12 ans</item>
+        <item>13 à 15 ans</item>
+        <item>16 à 17 ans</item>
+        <item>18 à 29 ans</item>
+        <item>30 à 44 ans</item>
+        <item>45 ans et plus</item>
+    </string-array>
+    <string-array name="gestures_hands">
+        <item>Droite</item>
+        <item>Gauche</item>
+        <item>Les deux</item>
+    </string-array>
     <string name="private_dns_warning">Le « DNS privé » de ce téléphone contourne GUARDIAN. Désactivez-le : Paramètres → Connexions → Plus de paramètres de connexion → DNS privé → Désactivé (ou Automatique).</string>
     <string name="what_it_does_title">Ce que fait GUARDIAN</string>
     <string name="what_it_does">• Bloque les sites pour adultes et les sites malveillants.\n• Force le mode restreint de YouTube, dans l\'appli comme dans le navigateur.\n• Force la recherche protégée de Google, Bing et DuckDuckGo.\n• Empêche les navigateurs de contourner le filtrage par un DNS chiffré.\n\nAprès l\'activation, fermez puis rouvrez Chrome et YouTube pour qu\'ils en tiennent compte.\n\nTikTok : activez le mode restreint dans TikTok → Profil → Paramètres → Synchronisation familiale.</string>

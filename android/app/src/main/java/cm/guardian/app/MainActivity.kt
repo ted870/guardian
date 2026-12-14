@@ -20,6 +20,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import cm.guardian.app.a11y.GuardianAccessibilityService
+import cm.guardian.app.gestures.GestureCollectionActivity
 import cm.guardian.app.parent.ParentPin
 import cm.guardian.app.parent.ParentSession
 import cm.guardian.app.parent.PinCheck
@@ -88,6 +89,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.change_pin).setOnClickListener { createPin(R.string.pin_change_title) {} }
         findViewById<Button>(R.id.always_on).setOnClickListener { showAlwaysOnGuide() }
         findViewById<Button>(R.id.screen_setup).setOnClickListener { showScreenConsent() }
+        findViewById<Button>(R.id.gestures).setOnClickListener {
+            requireParent { startActivity(Intent(this, GestureCollectionActivity::class.java)) }
+        }
         findViewById<Button>(R.id.parent_close).setOnClickListener {
             ParentSession.close()
             render()

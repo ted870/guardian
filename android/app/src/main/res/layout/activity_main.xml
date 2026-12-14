@@ -142,6 +142,15 @@
                 android:textSize="14sp" />
 
             <Button
+                android:id="@+id/gestures"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="@string/gestures_button"
+                android:textSize="17sp" />
+
+            <Button
                 android:id="@+id/change_pin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
