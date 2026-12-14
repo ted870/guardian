@@ -12,8 +12,8 @@ android {
         // Android 8 et plus pour la couche 1. La couche 3 (images) exigera Android 11.
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.5.3"
+        versionCode = 12
+        versionName = "0.6.0"
     }
 
     signingConfigs {

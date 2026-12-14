@@ -46,6 +46,29 @@ class TextFilterTest {
     }
 
     @Test
+    fun `un mot du parent masque l'écran à lui seul`() {
+        val custom = setOf("tiktok", "free fire").map { TextFilter.normalize(it) }
+        assertTrue(TextFilter.isHarmful("Regarde cette vidéo TikTok !", custom))
+        assertTrue(TextFilter.isHarmful("On joue à FREE-FIRE ce soir ?", custom))
+        assertFalse(TextFilter.isHarmful("Regarde cette vidéo TikTok !"))
+    }
+
+    @Test
+    fun `un mot du parent ne masque que le mot entier`() {
+        val custom = listOf(TextFilter.normalize("sexe"))
+        assertFalse(TextFilter.isHarmful("Middlesex, Angleterre", custom))
+        assertFalse(TextFilter.isHarmful("Ma sœur joue au foot", listOf(TextFilter.normalize("fire"))))
+    }
+
+    @Test
+    fun `les mots du parent sont nettoyés`() {
+        assertEquals("free fire", CustomWords.clean("  Free   Fire "))
+        assertEquals(null, CustomWords.clean(" "))
+        assertEquals(null, CustomWords.clean("!"))
+        assertEquals(null, CustomWords.clean("a".repeat(CustomWords.MAX_LENGTH + 1)))
+    }
+
+    @Test
     fun `les réglages qui parlent de GUARDIAN sont protégés, pas les autres`() {
         assertTrue(ProtectedScreens.isProtected("com.android.settings", "Infos sur l'appli\nGUARDIAN\nDésinstaller\nForcer l'arrêt"))
         assertTrue(ProtectedScreens.isProtected("com.google.android.packageinstaller", "Voulez-vous désinstaller cette appli ? Guardian"))

@@ -240,6 +240,11 @@
                         android:textSize="14sp" />
 
                     <Button
+                        android:id="@+id/blocked_words"
+                        style="@style/Guardian.Button.Secondary"
+                        android:text="@string/words_button" />
+
+                    <Button
                         android:id="@+id/gestures"
                         style="@style/Guardian.Button.Secondary"
                         android:text="@string/gestures_button" />

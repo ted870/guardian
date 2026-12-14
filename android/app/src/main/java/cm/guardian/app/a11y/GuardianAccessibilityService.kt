@@ -2,12 +2,16 @@ package cm.guardian.app.a11y
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import cm.guardian.app.parent.ParentSession
 import cm.guardian.app.parent.ProtectionEvents
+import cm.guardian.app.parent.ProtectionState
+import cm.guardian.app.text.CustomWords
 import cm.guardian.app.text.TextFilter
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -35,6 +39,8 @@ class GuardianAccessibilityService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private var scanScheduled = false
     private lateinit var overlay: BlockOverlay
+    private var homeApp: String? = null
+    private var homeCheckedAt = 0L
 
     private val scan = Runnable {
         scanScheduled = false
@@ -95,8 +101,13 @@ class GuardianAccessibilityService : AccessibilityService() {
         }
         val text = ScreenText.collect(root)
         val reason = when {
+            // Les réglages de GUARDIAN restent protégés, même pendant une pause.
             ProtectedScreens.isProtected(app, text) -> BlockReason.PROTECTED_SETTING
-            TextFilter.isHarmful(text) -> BlockReason.CONTENT
+            ProtectionState.isPaused(this) -> null
+            // L'écran d'accueil n'affiche que des noms d'applis : un mot du parent comme
+            // « TikTok » le masquerait et rendrait le téléphone inutilisable.
+            app == homePackage() -> null
+            TextFilter.isHarmful(text, CustomWords.terms(this)) -> BlockReason.CONTENT
             else -> null
         }
         if (reason == null) {
@@ -107,6 +118,22 @@ class GuardianAccessibilityService : AccessibilityService() {
         } else {
             overlay.show(reason)
         }
+    }
+
+    /** Appli d'écran d'accueil du téléphone (vérifiée de nouveau chaque minute). */
+    @Suppress("DEPRECATION")
+    private fun homePackage(): String? {
+        val now = SystemClock.elapsedRealtime()
+        if (homeCheckedAt == 0L || now - homeCheckedAt > 60_000L) {
+            homeCheckedAt = now
+            val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            homeApp = try {
+                packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+            } catch (e: RuntimeException) {
+                null
+            }
+        }
+        return homeApp
     }
 
     /** Bouton de l'écran de blocage : revenir en arrière, ou quitter les réglages. */

@@ -52,6 +52,7 @@ const ICONS = {
   link: icon('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
   shield: icon('<path d="M12 3 20 6v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>'),
   plus: icon('<path d="M12 5v14M5 12h14"/>'),
+  block: icon('<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'),
   logout: icon('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>'),
 };
 
@@ -260,7 +261,13 @@ function render() {
       : `<p class="loading">${t('loadingSpace')}</p>`;
     return;
   }
+  const typing = document.activeElement?.id === 'word-input' ? document.activeElement.value : null;
   app.innerHTML = dashboardView();
+  if (typing !== null) {
+    const input = document.getElementById('word-input');
+    input.value = typing;
+    input.focus();
+  }
 }
 
 function welcomeView() {
@@ -309,6 +316,11 @@ function dashboardView() {
       </div>
       ${data.devices.length ? data.devices.map(deviceCard).join('') : `
         <div class="empty"><strong>${t('devices.empty.title')}</strong>${t('devices.empty.text')}</div>`}
+    </section>
+
+    <section>
+      <div class="section-head"><h2>${t('words.title')}</h2></div>
+      <div class="card">${wordsView(data)}</div>
     </section>
 
     <section>
@@ -385,6 +397,22 @@ function deviceCard(device) {
         <button class="btn danger-link" data-action="unlink" data-id="${esc(device.id)}" data-name="${esc(device.name)}">${t('device.unlink')}</button>
       </div>
     </article>`;
+}
+
+function wordsView(data) {
+  const words = data.words ?? [];
+  return `
+    <p class="words-intro">${t('words.intro')}</p>
+    ${words.length
+      ? `<ul class="words">${words
+          .map((w) => `<li class="word"><span>${esc(w)}</span><button type="button" class="word-remove" data-action="remove-word" data-word="${esc(w)}" aria-label="${esc(t('words.remove', w))}">${ICONS.x}</button></li>`)
+          .join('')}</ul>`
+      : `<p class="words-empty">${t('words.empty')}</p>`}
+    <form class="word-form" data-form="word">
+      <input id="word-input" type="text" maxlength="40" autocomplete="off" autocapitalize="none" placeholder="${esc(t('words.placeholder'))}" aria-label="${esc(t('words.placeholder'))}">
+      <button class="btn primary small" type="submit">${ICONS.plus} ${t('words.add')}</button>
+    </form>
+    <p class="words-note">${t('words.note')}</p>`;
 }
 
 function historyItem(request) {
@@ -710,6 +738,38 @@ async function unlink(button) {
   await refresh();
 }
 
+async function addWord(form) {
+  const input = form.querySelector('#word-input');
+  const word = input.value.trim();
+  if (!word) return;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    const result = await api('POST', '/api/words', { word });
+    state.data.words = result.words;
+    toast(t('words.added', result.word));
+    render();
+    document.getElementById('word-input')?.focus();
+  } catch (error) {
+    toast(error.message);
+    button.disabled = false;
+  }
+}
+
+async function removeWord(button) {
+  const { word } = button.dataset;
+  if (!confirm(t('words.removeConfirm', word))) return;
+  button.disabled = true;
+  try {
+    const result = await api('DELETE', '/api/words', { word });
+    state.data.words = result.words;
+    toast(t('words.removed', word));
+  } catch (error) {
+    toast(error.message);
+  }
+  render();
+}
+
 async function copyLink() {
   const field = document.getElementById('link-field');
   try {
@@ -736,6 +796,7 @@ document.addEventListener('click', (event) => {
     case 'approve': return decide(id, true);
     case 'refuse': return decide(id, false);
     case 'unlink': return unlink(target);
+    case 'remove-word': return removeWord(target);
     case 'fingerprint-on': return enableFingerprint(target);
     case 'fingerprint-off': return disableFingerprint(target);
     case 'alerts': return enableAlerts();
@@ -748,6 +809,13 @@ document.addEventListener('click', (event) => {
       if (confirm(t('logout.confirm'))) forget();
       return;
   }
+});
+
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('[data-form="word"]');
+  if (!form) return;
+  event.preventDefault();
+  addWord(form);
 });
 
 document.addEventListener('submit', async (event) => {

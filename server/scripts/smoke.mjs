@@ -143,6 +143,23 @@ check((await call('DELETE', '/api/passkey', P, {})).status === 403, 'désactiver
 ch = (await call('POST', '/api/passkey/challenge', P)).data;
 check((await call('DELETE', '/api/passkey', P, { assertion: await assertion(keys, credentialId, ch.challenge) })).status === 200, 'empreinte désactivée avec l\'empreinte');
 
+// --- Mots à bloquer ----------------------------------------------------------
+
+check((await call('GET', '/api/family', P)).data.words.length === 0, 'aucun mot à bloquer au départ');
+const added = await call('POST', '/api/words', P, { word: '  Free   FIRE ' });
+check(added.status === 201 && added.data.word === 'free fire', 'mot ajouté, nettoyé');
+await call('POST', '/api/words', P, { word: 'tiktok' });
+check((await call('POST', '/api/words', P, { word: 'TikTok' })).data.words.length === 2, 'pas de doublon de mot');
+check((await call('POST', '/api/words', P, { word: '!' })).status === 400, 'mot invalide refusé');
+check((await call('POST', '/api/words', P, { word: 'x'.repeat(41) })).status === 400, 'mot trop long refusé');
+check((await call('POST', '/api/words', other.token, { word: 'autre' })).status === 201, 'un autre parent a sa propre liste');
+sync = await call('POST', '/api/device/sync', D, {});
+check(JSON.stringify(sync.data.words) === JSON.stringify(['free fire', 'tiktok']), 'le téléphone reçoit les mots du parent');
+check((await call('DELETE', '/api/words', P, { word: 'TIKTOK' })).data.words.join() === 'free fire', 'mot retiré');
+check((await call('POST', '/api/words', null, { word: 'test' })).status === 401, 'mots réservés au parent');
+sync = await call('POST', '/api/device/sync', D, {});
+check(sync.data.words.join() === 'free fire', 'le téléphone voit le retrait');
+
 // --- Déliaison -------------------------------------------------------------
 
 check((await call('DELETE', `/api/devices/${family.devices[0].id}`, P)).status === 200, 'téléphone délié par le parent');

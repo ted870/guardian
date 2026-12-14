@@ -317,6 +317,51 @@ section + section { margin-top: 28px; }
 .fingerprint-note { margin-top: 10px; font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
 .fingerprint-note svg { width: 16px; height: 16px; }
 
+/* --- Mots à bloquer --------------------------------------------------- */
+
+.words-intro { color: var(--ink-2); font-size: 15px; }
+.words-empty { margin-top: 12px; color: var(--ink-3); font-size: 15px; }
+.words { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.word {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px 4px 14px;
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: #7a1a12;
+  font-weight: 600;
+  font-size: 15px;
+  word-break: break-word;
+}
+.word-remove {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.word-remove:hover { background: rgba(0, 0, 0, 0.06); }
+.word-remove:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+.word-remove svg { width: 18px; height: 18px; }
+.word-form { display: flex; gap: 8px; margin-top: 14px; }
+.word-form input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+}
+.word-form input:focus { outline: none; border-color: var(--navy-2); }
+.words-note { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+
 /* --- Téléphones ------------------------------------------------------ */
 
 .device-top { display: flex; align-items: center; gap: 12px; }
