@@ -21,6 +21,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Collecte des gestes pour l'IA comportementale : ouverte depuis le mode Parent. -->
+        <activity
+            android:name=".gestures.GestureCollectionActivity"
+            android:exported="false"
+            android:label="@string/gestures_title" />
+
         <!-- Seul le système (permission BIND_VPN_SERVICE) peut se connecter à ce service. -->
         <service
             android:name=".vpn.GuardianVpnService"
