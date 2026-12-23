@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GUARDIAN</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="blocked">
+  <div class="box">
+    <img src="icons/icon-128.png" alt="">
+    <h1 data-t="site.title"></h1>
+    <p data-t="site.message"></p>
+    <p class="site" id="site"></p>
+    <button id="back" class="green" data-t="block.back"></button>
+    <div id="ask" hidden>
+      <textarea id="message" rows="2" maxlength="140" data-t-placeholder="ask.message"></textarea>
+      <button id="send" class="light" data-t="ask.site"></button>
+    </div>
+    <button id="allow" class="light" hidden data-t="site.allow"></button>
+    <p class="say" id="say" aria-live="polite"></p>
+  </div>
+  <script src="filter.js"></script>
+  <script src="i18n.js"></script>
+  <script type="module" src="blocked.js"></script>
+</body>
+</html>
