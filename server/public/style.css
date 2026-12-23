@@ -512,3 +512,7 @@ dialog::backdrop { background: rgba(10, 16, 34, 0.55); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+.extension-link { display: flex; align-items: center; gap: 8px; margin: 12px 4px 0; font-size: 14px; }
+.extension-link svg { width: 18px; height: 18px; color: var(--ink-3); flex: none; }
+.modal .pair-pc { margin-top: 14px; }

@@ -4,8 +4,9 @@
   "short_name": "GUARDIAN",
   "description": "__MSG_extDescription__",
   "default_locale": "fr",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minimum_chrome_version": "120",
+  "homepage_url": "https://guardian.mesdos.workers.dev/extension.html",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

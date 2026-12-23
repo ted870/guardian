@@ -188,6 +188,7 @@ try {
 
   // 3. Liaison avec l'espace parent
   const { data: family } = await api('POST', '/api/families');
+  if (!family.token) throw new Error(`espace parent non créé : ${family.message ?? 'serveur'} (limite anti-abus : vider la table throttle de la base locale)`);
   const { data: pairing } = await api('POST', '/api/pairing-codes', family.token);
   await evaluate(options, `(() => {
     document.getElementById('pair-code').value = '${pairing.code}';
@@ -198,7 +199,8 @@ try {
   check(paired, 'ordinateur relié à l\'espace parent');
   let overview = (await api('GET', '/api/family', family.token)).data;
   const device = overview.devices?.[0];
-  check(device?.name === 'PC de test' && device?.version === 'navigateur 0.1.0' && device?.vpn === true,
+  const version = JSON.parse(await readFile(join(extDir, 'manifest.json'), 'utf8')).version;
+  check(device?.name === 'PC de test' && device?.version === `navigateur ${version}` && device?.vpn === true,
     'l\'espace parent voit l\'ordinateur, sa version et le filtrage actif', device);
 
   // 4. Mots du parent depuis l'espace parent
@@ -315,6 +317,30 @@ try {
   await evaluate(options, 'chrome.runtime.sendMessage({ type: "sync" })').catch(() => {});
   const forgotten = await waitFor(() => storage('chrome.storage.local.get(["remote", "remoteWords"]).then((s) => !s.remote && !s.remoteWords?.length && "ok")'));
   check(forgotten, 'délié par le parent : liaison et mots du parent oubliés');
+
+  // 12. Retrait de l'extension : le navigateur ouvre l'adresse prévue, le parent est prévenu.
+  await storage('chrome.storage.local.set({ parentUntil: Date.now() + 120000 })');
+  const { data: pairing2 } = await api('POST', '/api/pairing-codes', family.token);
+  await evaluate(options, `(() => {
+    document.getElementById('pair-code').value = '${pairing2.code}';
+    document.getElementById('pair-name').value = 'PC de test 2';
+    document.getElementById('pair-form').requestSubmit();
+  })()`);
+  const relinked = await waitFor(async () => {
+    const o = (await api('GET', '/api/family', family.token)).data;
+    return o.devices?.find((d) => d.name === 'PC de test 2' && d.lastSeen);
+  });
+  check(!!relinked && !relinked.lastCutAt, 'ordinateur relié de nouveau, sans alerte');
+  await sleep(1000); // l'adresse de retrait suit la liaison
+  await storage('chrome.management.uninstallSelf({ showConfirmDialog: false })').catch(() => {});
+  const cut = await waitFor(async () => {
+    const o = (await api('GET', '/api/family', family.token)).data;
+    const d = o.devices?.find((x) => x.id === relinked.id);
+    return d?.lastCutAt ? d : null;
+  }, 15_000, 500);
+  check(cut?.lastCutAt > Date.now() - 60_000 && cut?.vpn === false, 'extension retirée : le parent est prévenu', cut);
+  const after = await waitFor(async () => (await targets()).find((t) => /\/retrait(\.html)?$/.test(t.url)), 8000);
+  check(!!after, 'page « GUARDIAN a été retiré » ouverte');
 } catch (error) {
   failed++;
   console.error('✗ erreur', error);
