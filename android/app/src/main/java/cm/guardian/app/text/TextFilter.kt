@@ -16,10 +16,14 @@ object TextFilter {
     private val spaces = Regex("\\s+")
     private val tripleX = Regex("(^|[^\\p{L}])xxx+([^\\p{L}]|$)")
 
-    fun isHarmful(text: String): Boolean = score(text) >= THRESHOLD
+    /** [custom] : mots du parent, déjà normalisés (voir [CustomWords.terms]). */
+    fun isHarmful(text: String, custom: Collection<String> = emptySet()): Boolean = score(text, custom) >= THRESHOLD
 
-    /** Somme des poids des termes différents trouvés dans [text]. */
-    fun score(text: String): Int {
+    /**
+     * Somme des poids des termes différents trouvés dans [text]. Un mot du parent
+     * ([custom], normalisé) atteint le seuil à lui seul.
+     */
+    fun score(text: String, custom: Collection<String> = emptySet()): Int {
         if (text.isBlank()) return 0
         val lower = text.lowercase()
         var total = if (tripleX.containsMatchIn(lower)) 4 else 0
@@ -33,6 +37,8 @@ object TextFilter {
         for ((phrase, weight) in Lexicon.phrases) {
             if (padded.contains(" $phrase ")) total += weight
         }
+        // Mot ou expression entière seulement : « sexe » ne masque pas « Middlesex ».
+        if (custom.any { padded.contains(" $it ") }) total += THRESHOLD
         return total
     }
 

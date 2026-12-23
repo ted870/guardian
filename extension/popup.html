@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>GUARDIAN</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <header class="top">
+    <img src="icons/icon-128.png" alt="">
+    <div>
+      <h1>GUARDIAN</h1>
+      <p data-t="app.tagline"></p>
+    </div>
+  </header>
+  <main>
+    <section class="card">
+      <div class="status" id="status"><span class="dot"></span><span id="status-text"></span></div>
+      <p class="muted" id="status-help"></p>
+      <p class="small" id="masked"></p>
+      <button id="setup" class="green" hidden data-t="status.setup"></button>
+    </section>
+
+    <section class="card" id="parent-open" hidden>
+      <p class="status"><span class="dot"></span><span id="parent-left"></span></p>
+      <button id="settings" data-t="parent.settings"></button>
+      <button id="close-parent" class="light" data-t="parent.close"></button>
+    </section>
+
+    <section class="card" id="parent-closed" hidden>
+      <form id="pin-form" class="row">
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" data-t-placeholder="parent.pin" aria-label="Code parent">
+        <button type="submit" data-t="parent.open"></button>
+      </form>
+      <p class="small" id="pin-error" aria-live="polite"></p>
+      <div id="remote" hidden>
+        <button id="ask-parent" class="light" data-t="parent.remote"></button>
+        <p class="small" id="ask-status" aria-live="polite" data-t="parent.remote.help"></p>
+      </div>
+    </section>
+  </main>
+  <script src="filter.js"></script>
+  <script src="i18n.js"></script>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

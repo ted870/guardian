@@ -6,11 +6,21 @@
     <!-- Détecter le « DNS privé » d'Android, qui contournerait le filtrage. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Reconnaître l'écran d'accueil, que les mots du parent ne doivent pas masquer. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.DarkActionBar">
+        android:theme="@style/Theme.Guardian">
 
         <activity
             android:name=".MainActivity"
@@ -25,7 +35,8 @@
         <activity
             android:name=".gestures.GestureCollectionActivity"
             android:exported="false"
-            android:label="@string/gestures_title" />
+            android:label="@string/gestures_title"
+            android:theme="@style/Theme.Guardian.WithActionBar" />
 
         <!-- Seul le système (permission BIND_VPN_SERVICE) peut se connecter à ce service. -->
         <service
