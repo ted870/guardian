@@ -1,0 +1,139 @@
+:root {
+  --navy: #14213d;
+  --navy-2: #1f3260;
+  --green: #1f9d48;
+  --green-bright: #2dc653;
+  --green-soft: #e7f7ec;
+  --red: #c62f3b;
+  --red-soft: #fdecee;
+  --amber: #9a5b00;
+  --amber-soft: #fff4e0;
+  --ink: #111827;
+  --ink-2: #4b5563;
+  --ink-3: #6b7280;
+  --line: #e5e7eb;
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(17, 24, 39, 0.06), 0 4px 16px rgba(17, 24, 39, 0.06);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0; }
+p { margin: 0; }
+a { color: var(--navy-2); }
+[hidden] { display: none !important; }
+
+header.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--navy);
+  color: #fff;
+}
+header.top img { width: 36px; height: 36px; }
+header.top h1 { font-size: 18px; letter-spacing: 0.04em; }
+header.top p { font-size: 13px; color: #c7d2fe; }
+
+main { padding: 14px; display: grid; gap: 12px; }
+.wide main { max-width: 680px; margin: 0 auto; padding: 20px 16px 32px; gap: 16px; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+.card h2 { font-size: 17px; }
+.muted { color: var(--ink-2); font-size: 14px; }
+.small { font-size: 13px; color: var(--ink-3); }
+
+.status { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; }
+.status .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--green-bright); flex: none; }
+.status.off .dot { background: var(--red); }
+
+.note { border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.note.ok { background: var(--green-soft); color: #14532d; }
+.note.warn { background: var(--amber-soft); color: var(--amber); }
+.note.bad { background: var(--red-soft); color: var(--red); }
+
+label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+input, textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--navy-2); outline-offset: 1px; }
+
+button {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 12px;
+  font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  cursor: pointer;
+  background: var(--navy);
+  color: #fff;
+}
+button.green { background: var(--green); }
+button.light { background: #eef1f7; color: var(--navy); }
+button.danger { background: var(--red-soft); color: var(--red); }
+button:disabled { opacity: 0.55; cursor: default; }
+
+.row { display: flex; gap: 8px; align-items: center; }
+.row > input { flex: 1; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 12px;
+  border-radius: 999px;
+  background: #eef1f7;
+  font-size: 14px;
+}
+.chip button { padding: 2px 8px; border-radius: 999px; font-size: 13px; background: #fff; color: var(--red); }
+.chip.fixed { padding-right: 12px; }
+
+ul.list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+ul.list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+footer { padding: 4px 16px 18px; text-align: center; font-size: 12px; color: var(--ink-3); }
+
+/* Fenêtre de l'icône */
+body.popup { width: 340px; }
+
+/* Page « Site bloqué » */
+body.blocked { min-height: 100vh; display: grid; place-items: center; background: var(--navy); color: #fff; }
+.blocked .box { max-width: 460px; padding: 24px; text-align: center; display: grid; gap: 14px; }
+.blocked .box img { width: 76px; height: 76px; margin: 0 auto; }
+.blocked h1 { font-size: 26px; }
+.blocked p { color: #c7d2fe; }
+.blocked .site { font-weight: 600; color: #fff; word-break: break-all; }
+.blocked button.light { background: var(--navy-2); color: #fff; }
+.blocked button.green { background: var(--green-bright); color: #0b2a14; }
+.blocked textarea { border: 0; resize: none; }
+.blocked #ask { display: grid; gap: 10px; }
+.blocked button { width: 100%; }
+.blocked .say { min-height: 24px; color: #fff; }
+
+form.grid, .grid { display: grid; gap: 10px; }
+#settings { display: grid; gap: 16px; }

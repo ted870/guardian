@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GUARDIAN · Réglages parent</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="wide">
+  <header class="top">
+    <img src="icons/icon-128.png" alt="">
+    <div>
+      <h1>GUARDIAN</h1>
+      <p data-t="parent.settings"></p>
+    </div>
+  </header>
+  <main>
+    <!-- Premier lancement : choisir le code parent -->
+    <section class="card" id="setup" hidden>
+      <h2 data-t="setup.title"></h2>
+      <p class="muted" data-t="setup.intro"></p>
+      <form id="setup-form" class="grid">
+        <label><span data-t="parent.pin"></span>
+          <input id="setup-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></label>
+        <label><span data-t="setup.pin2"></span>
+          <input id="setup-pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></label>
+        <p class="small" id="setup-error" aria-live="polite"></p>
+        <button type="submit" class="green" data-t="setup.save"></button>
+      </form>
+    </section>
+
+    <!-- Réglages fermés -->
+    <section class="card" id="locked" hidden>
+      <h2 data-t="locked.title"></h2>
+      <p class="muted" data-t="locked.message"></p>
+      <form id="unlock-form" class="row">
+        <input id="unlock-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" data-t-placeholder="parent.pin" aria-label="Code parent">
+        <button type="submit" data-t="parent.open"></button>
+      </form>
+      <p class="small" id="unlock-error" aria-live="polite"></p>
+    </section>
+
+    <!-- Réglages ouverts (mode Parent) -->
+    <div id="settings" hidden>
+      <div class="note ok" id="setup-done" hidden data-t="setup.done"></div>
+
+      <section class="card">
+        <div class="row" style="justify-content: space-between">
+          <p class="status" id="parent-left-wrap"><span class="dot"></span><span id="parent-left"></span></p>
+          <button id="close-parent" class="light" data-t="parent.close"></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-t="protect.title"></h2>
+        <p class="status" id="protect-status"><span class="dot"></span><span id="protect-text"></span></p>
+        <p class="small" data-t="protect.pause.help"></p>
+        <button id="toggle-pause"></button>
+      </section>
+
+      <section class="card">
+        <h2 data-t="private.title"></h2>
+        <p class="note" id="private-note"></p>
+        <p class="small" id="private-fix" data-t="private.fix"></p>
+        <button id="private-open" class="light" data-t="private.open"></button>
+      </section>
+
+      <section class="card">
+        <h2 data-t="pair.title"></h2>
+        <div id="unpaired">
+          <p class="muted" data-t="pair.intro"></p>
+          <form id="pair-form" class="grid">
+            <label><span data-t="pair.code"></span>
+              <input id="pair-code" inputmode="numeric" autocomplete="off" maxlength="7" required></label>
+            <label><span data-t="pair.name"></span>
+              <input id="pair-name" maxlength="40"></label>
+            <button type="submit" data-t="pair.go"></button>
+          </form>
+        </div>
+        <div id="paired" hidden>
+          <p class="note ok" id="paired-name"></p>
+          <p class="small" id="last-sync"></p>
+          <div class="row">
+            <button id="open-space" class="light" data-t="pair.open"></button>
+            <button id="unpair" class="danger" data-t="pair.unpair"></button>
+          </div>
+        </div>
+        <p class="small" id="pair-error" aria-live="polite"></p>
+      </section>
+
+      <section class="card">
+        <h2 data-t="words.title"></h2>
+        <p class="muted" data-t="words.intro"></p>
+        <form id="word-form" class="row">
+          <input id="word" maxlength="40" autocomplete="off" data-t-placeholder="words.placeholder">
+          <button type="submit" data-t="words.add"></button>
+        </form>
+        <p class="small" id="word-error" aria-live="polite"></p>
+        <div class="chips" id="local-words"></div>
+        <div id="remote-words-wrap" hidden>
+          <p class="small" data-t="words.remote"></p>
+          <div class="chips" id="remote-words"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-t="sites.title"></h2>
+        <ul class="list" id="sites"></ul>
+      </section>
+
+      <section class="card">
+        <h2 data-t="pin.title"></h2>
+        <form id="pin-form" class="row">
+          <input id="new-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" data-t-placeholder="pin.new" aria-label="Nouveau code">
+          <button type="submit" class="light" data-t="pin.change"></button>
+        </form>
+        <p class="small" id="pin-msg" aria-live="polite"></p>
+      </section>
+
+      <section class="card">
+        <h2 data-t="lang.title"></h2>
+        <select id="lang" aria-label="Langue">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </section>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="filter.js"></script>
+  <script src="i18n.js"></script>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
