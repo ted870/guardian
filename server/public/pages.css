@@ -1,0 +1,24 @@
+/* Pages d'information : s'ajoute à style.css. */
+.doc { max-width: 720px; margin: 0 auto; padding: 24px 16px 40px; display: grid; gap: 16px; }
+.doc h1 { font-size: 26px; line-height: 1.2; }
+.doc h2 { font-size: 18px; margin-bottom: 8px; }
+.doc .lead { color: var(--ink-2); font-size: 17px; }
+.doc .panel { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+.doc ol, .doc ul { margin: 0; padding-left: 22px; color: var(--ink-2); }
+.doc li + li { margin-top: 6px; }
+.doc code { background: #eef1f7; padding: 1px 6px; border-radius: 6px; font-size: 14px; color: var(--ink); }
+.doc .download {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 20px; border-radius: 12px; background: var(--green); color: #fff;
+  font-weight: 700; text-decoration: none; font-size: 16px;
+}
+.doc .download:hover { filter: brightness(1.05); }
+.doc .note { font-size: 14px; color: var(--ink-3); margin-top: 10px; }
+.doc .warn { background: var(--amber-soft); color: var(--amber); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+.doc .center { text-align: center; }
+.doc .center img { margin: 8px auto 4px; display: block; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 8px 6px; border-top: 1px solid var(--line); }
+.doc th { color: var(--ink); width: 36%; }
+.doc td { color: var(--ink-2); }
+.doc section { margin: 0; }
