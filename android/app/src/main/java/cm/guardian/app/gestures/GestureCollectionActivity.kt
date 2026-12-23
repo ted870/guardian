@@ -1,8 +1,10 @@
 package cm.guardian.app.gestures
 
+import cm.guardian.app.Language
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
@@ -61,6 +63,11 @@ class GestureCollectionActivity : Activity() {
 
     private lateinit var dots: TextView
     private lateinit var feedback: TextView
+
+    override fun attachBaseContext(newBase: Context) {
+        // Langue choisie dans l'appli (français ou anglais).
+        super.attachBaseContext(Language.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
