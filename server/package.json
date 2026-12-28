@@ -4,11 +4,14 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "extension:zip": "node ../extension/scripts/pack.mjs public/guardian-extension.zip",
+    "predev": "npm run extension:zip",
     "dev": "wrangler dev",
     "db:local": "wrangler d1 migrations apply guardian --local",
     "db:remote": "wrangler d1 migrations apply guardian --remote",
     "deploy": "wrangler deploy",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "predeploy": "npm run extension:zip"
   },
   "devDependencies": {
     "wrangler": "^4.170.0"

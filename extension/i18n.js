@@ -99,6 +99,7 @@
     'lang.title': 'Langue',
     'error.network': 'Le serveur ne répond pas. Vérifiez la connexion Internet.',
     'footer': (v) => `GUARDIAN pour navigateur ${v} · le texte des pages est analysé sur cet ordinateur, jamais envoyé.`,
+    'privacy.link': 'Politique de confidentialité',
   };
 
   const en = {
@@ -196,6 +197,7 @@
     'lang.title': 'Language',
     'error.network': 'The server does not answer. Check the Internet connection.',
     'footer': (v) => `GUARDIAN for browsers ${v} · page text is checked on this computer, never sent.`,
+    'privacy.link': 'Privacy policy',
   };
 
   const dictionaries = { fr, en };

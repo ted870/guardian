@@ -160,6 +160,21 @@ check((await call('POST', '/api/words', null, { word: 'test' })).status === 401,
 sync = await call('POST', '/api/device/sync', D, {});
 check(sync.data.words.join() === 'free fire', 'le téléphone voit le retrait');
 
+// --- Extension retirée d'un navigateur ------------------------------------------
+
+const tokenHash = Buffer.from(await subtle.digest('SHA-256', encoder.encode(D))).toString('hex');
+const gone = await fetch(`${BASE}/api/device/removed?h=${tokenHash}`, { redirect: 'manual' });
+check(gone.status === 303 && new URL(gone.headers.get('location')).pathname === '/retrait.html', 'retrait : page d\'explication');
+family = (await call('GET', '/api/family', P)).data;
+const goneDevice = family.devices.find((d) => d.name === 'Téléphone de Kemi');
+check(goneDevice.lastCutAt >= Date.now() - 60_000 && goneDevice.vpn === false && goneDevice.screen === false,
+  'retrait : le parent voit la protection coupée');
+const bogus = await fetch(`${BASE}/api/device/removed?h=${'0'.repeat(64)}`, { redirect: 'manual' });
+check(bogus.status === 303, 'retrait : empreinte inconnue sans effet ni erreur');
+check((await fetch(`${BASE}/retrait.html`)).status === 200, 'page de retrait servie');
+check((await fetch(`${BASE}/confidentialite.html`)).status === 200, 'politique de confidentialité servie');
+check((await fetch(`${BASE}/extension.html`)).status === 200, 'page de l\'extension servie');
+
 // --- Déliaison -------------------------------------------------------------
 
 check((await call('DELETE', `/api/devices/${family.devices[0].id}`, P)).status === 200, 'téléphone délié par le parent');

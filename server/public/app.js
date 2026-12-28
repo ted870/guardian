@@ -44,6 +44,7 @@ const ICONS = {
   settings: icon('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   globe: icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
   phone: icon('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
+  computer: icon('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
   check: icon('<path d="m5 12 5 5 9-10"/>'),
   x: icon('<path d="M6 6l12 12M18 6 6 18"/>'),
   clock: icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
@@ -316,6 +317,7 @@ function dashboardView() {
       </div>
       ${data.devices.length ? data.devices.map(deviceCard).join('') : `
         <div class="empty"><strong>${t('devices.empty.title')}</strong>${t('devices.empty.text')}</div>`}
+      <p class="extension-link">${ICONS.computer} <a href="/extension.html">${t('devices.extension')}</a></p>
     </section>
 
     <section>
@@ -375,13 +377,19 @@ function pill(value, base) {
     : `<span class="pill bad">${ICONS.x} ${t(base + '.off')}</span>`;
 }
 
+/** Extension du navigateur : elle se présente avec une version « navigateur x.y.z ». */
+const isBrowser = (device) => /^navigateur /.test(device.version ?? '');
+
 function deviceCard(device) {
-  const isOnline = device.lastSeen && serverNow() - device.lastSeen < ONLINE_MS;
+  const browser = isBrowser(device);
+  // Extension retirée après son dernier contact : l'ordinateur n'est plus en ligne.
+  const removed = browser && device.lastCutAt && device.lastCutAt >= (device.lastSeen ?? 0);
+  const isOnline = !removed && device.lastSeen && serverNow() - device.lastSeen < ONLINE_MS;
   const seen = isOnline ? t('device.online') : device.lastSeen ? t('device.seen', ago(device.lastSeen)) : t('device.never');
   return `
     <article class="card device">
       <div class="device-top">
-        <div class="device-icon">${ICONS.phone}</div>
+        <div class="device-icon">${browser ? ICONS.computer : ICONS.phone}</div>
         <div>
           <h3>${esc(device.name)}</h3>
           <p class="seen ${isOnline ? 'online' : ''}"><span class="dot"></span>${seen}${device.version ? ` · GUARDIAN ${esc(device.version)}` : ''}</p>
@@ -389,9 +397,9 @@ function deviceCard(device) {
       </div>
       <div class="pills">
         ${pill(device.vpn, 'device.vpn')}
-        ${pill(device.screen, 'device.screen')}
+        ${pill(device.screen, browser ? 'device.pages' : 'device.screen')}
       </div>
-      ${device.lastCutAt ? `<p class="cut">${t('device.cut', formatDate(device.lastCutAt))}</p>` : ''}
+      ${device.lastCutAt ? `<p class="cut">${t(browser ? 'device.removed' : 'device.cut', formatDate(device.lastCutAt))}</p>` : ''}
       <div class="device-actions">
         <span>${t('device.paired', ago(device.pairedAt))}</span>
         <button class="btn danger-link" data-action="unlink" data-id="${esc(device.id)}" data-name="${esc(device.name)}">${t('device.unlink')}</button>
@@ -512,6 +520,12 @@ function pairingModal() {
       <li>${t('pair.step2')}</li>
       <li>${t('pair.step3')}</li>
     </ol>
+    <p class="pair-pc">${t('pair.pc.intro')}</p>
+    <ol>
+      <li>${t('pair.pc.step1')}</li>
+      <li>${t('pair.pc.step2')}</li>
+    </ol>
+    <p class="pair-pc">${t('pair.code')}</p>
     <p class="code" aria-label="${esc(t('pair.codeLabel', p.code.split('').join(' ')))}">${code}</p>
     <p class="countdown" id="countdown"></p>
     <div class="actions"><button class="btn ghost block" data-action="modal-close">${t('close')}</button></div>`);

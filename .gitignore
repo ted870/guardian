@@ -56,3 +56,7 @@ supabase/.branches/
 
 # Serveur (server/) : base locale de wrangler dev
 .wrangler/
+
+# Extension navigateur : ZIP refait par extension/scripts/pack.mjs
+extension/dist/
+server/public/guardian-extension.zip

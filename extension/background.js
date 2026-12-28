@@ -205,6 +205,21 @@ async function api(method, path, token, body) {
   return data;
 }
 
+/**
+ * Adresse que le navigateur ouvre si l'extension est retirée. Reliée, elle prévient le
+ * parent : elle porte l'empreinte SHA-256 du jeton (comme le serveur la garde), jamais le jeton.
+ */
+async function updateUninstallUrl() {
+  const { remote } = await get('remote');
+  let url = `${SERVER}/retrait.html`;
+  if (remote?.token) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(remote.token));
+    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    url = `${SERVER}/api/device/removed?h=${hex}`;
+  }
+  await chrome.runtime.setUninstallURL(url);
+}
+
 async function forgetPairing() {
   // Les mots de cet espace parent ne s'appliquent plus.
   await set({ remote: null, remoteWords: [], requests: [], toReport: [], applied: [] });
@@ -350,6 +365,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if ('paused' in changes || 'allowSites' in changes) applyRules().catch(console.error);
   if ('paused' in changes) sync().catch(() => {});
+  if ('remote' in changes) updateUninstallUrl().catch(console.error);
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
@@ -361,6 +377,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 async function start() {
   await chrome.alarms.create('sync', { periodInMinutes: 1 });
   await applyRules();
+  await updateUninstallUrl().catch(console.error);
   sync().catch(() => {});
 }
 

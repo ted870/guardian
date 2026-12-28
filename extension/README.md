@@ -14,7 +14,11 @@ Extension de contrôle parental pour les ordinateurs de la famille ou de l'écol
 
 Le texte des pages est analysé sur l'ordinateur, jamais envoyé. Seul le nom d'un nouveau site part vers le filtre familial de Cloudflare, comme une requête DNS.
 
-## Installer pour essayer
+## Installer
+
+**Pour les familles** : la page https://guardian.mesdos.workers.dev/extension.html donne le ZIP et les étapes, en français et en anglais. Une fois l'extension publiée sur les boutiques (voir [store/fiche.md](store/fiche.md)), l'installation se fera en un clic.
+
+**Pour essayer depuis le dépôt** :
 
 1. Ouvrir `chrome://extensions` (ou `edge://extensions`).
 2. Activer le **Mode développeur** (en haut à droite, ou à gauche dans Edge).
@@ -27,7 +31,7 @@ Le texte des pages est analysé sur l'ordinateur, jamais envoyé. Seul le nom d'
 
 - **L'extension ne protège que le navigateur où elle est installée.** Un autre navigateur sur le même ordinateur n'est pas filtré.
 - **Un enfant qui connaît `chrome://extensions` peut la désactiver ou la retirer.** Aucune extension ne peut l'empêcher seule. Les vraies parades sont les règles d'administration de Windows (installation forcée, navigation privée interdite). L'installation forcée exige que l'extension soit publiée sur le Chrome Web Store (frais unique de 5 $) ou sur Edge Add-ons (gratuit) : c'est l'étape suivante.
-- Si l'extension est coupée, l'espace parent le voit seulement parce que l'ordinateur ne se manifeste plus (« vu il y a… »). Il n'y a pas encore d'alerte « protection coupée » comme sur Android.
+- **Si l'extension est retirée**, le navigateur ouvre une adresse du serveur qui prévient le parent (alerte dans l'espace parent), puis affiche « GUARDIAN a été retiré ». **Si elle est seulement désactivée**, aucune alerte n'est possible : le parent le voit parce que l'ordinateur ne se manifeste plus (« vu il y a… »).
 - Si le filtre familial ne répond pas (pas de réseau), un site inconnu passe. La liste intégrée et le filtre de texte continuent de fonctionner.
 - Chrome sur téléphone n'accepte pas les extensions : sur Android, c'est l'appli qui protège.
 
@@ -42,7 +46,15 @@ cd server && npm run dev            # dans un premier terminal
 node extension/tests/navigateur.mjs # dans un second ; Edge : passer le chemin de msedge.exe
 ```
 
-Le test de bout en bout charge l'extension dans un profil vide. Il vérifie 29 points : règles, code parent, liaison, mots du parent, masquage, sites bloqués (les deux chemins), recherche protégée Google et Bing, YouTube, demande et accord, pause et déliaison. Il n'utilise que quelques Ko de données.
+Le test de bout en bout charge l'extension dans un profil vide. Il vérifie 32 points : règles, code parent, liaison, mots du parent, masquage, sites bloqués (les deux chemins), recherche protégée Google et Bing, YouTube, demande et accord, pause, déliaison, et retrait de l'extension avec l'alerte au parent. Il n'utilise que quelques Ko de données.
+
+## Fabriquer le ZIP
+
+```bash
+node extension/scripts/pack.mjs   # extension/dist/guardian-extension-<version>.zip
+```
+
+Le serveur le refait tout seul avant `npm run dev` et `npm run deploy` (page de téléchargement). L'action GitHub « Extension » lance les tests et le fabrique aussi à chaque changement.
 
 ## Fichiers
 
@@ -53,3 +65,5 @@ Le test de bout en bout charge l'extension dans un profil vide. Il vérifie 29 p
 - `common.js` : état partagé, code parent (PBKDF2, 60 000 tours, comme sur Android), mots, sites autorisés.
 - `popup.*`, `options.*`, `blocked.*` : fenêtre de l'icône, réglages parent, page « Site bloqué ».
 - `i18n.js`, `_locales/` : français et anglais.
+- `scripts/pack.mjs` : fabrique le ZIP (sans dépendance).
+- `store/` : fiche et captures pour Edge Add-ons et le Chrome Web Store.
