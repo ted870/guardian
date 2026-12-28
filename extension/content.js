@@ -17,7 +17,9 @@
   /** Moteurs de recherche : on ne demande pas d'autoriser tout le site. */
   const SEARCH_ENGINE = /(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|yahoo\.com|qwant\.com|ecosia\.org)$/;
 
-  const state = { paused: false, parentUntil: 0, allowSites: {}, terms: [], paired: false };
+  // Le mode Parent ne lève pas le masque : sur un ordinateur partagé, l'enfant peut s'asseoir
+  // juste après le parent. Pour naviguer sans filtre, le parent met la protection en pause.
+  const state = { paused: false, allowSites: {}, terms: [], paired: false };
   let overlay = null;
   let scanTimer = 0;
   let savedOverflow = null;
@@ -27,12 +29,11 @@
     Object.entries(state.allowSites).some(
       ([domain, until]) => until > Date.now() && (host() === domain || host().endsWith(`.${domain}`)),
     );
-  const active = () => !state.paused && state.parentUntil <= Date.now() && !siteAllowed();
+  const active = () => !state.paused && !siteAllowed();
 
   async function loadState() {
-    const s = await chrome.storage.local.get(['paused', 'parentUntil', 'allowSites', 'localWords', 'remoteWords', 'remote']);
+    const s = await chrome.storage.local.get(['paused', 'allowSites', 'localWords', 'remoteWords', 'remote']);
     state.paused = !!s.paused;
-    state.parentUntil = s.parentUntil ?? 0;
     state.allowSites = s.allowSites ?? {};
     state.paired = !!s.remote?.token;
     state.terms = [...new Set([...(s.localWords ?? []), ...(s.remoteWords ?? [])].map(filter.normalize))].filter(
@@ -185,16 +186,20 @@
 
   chrome.storage.onChanged.addListener(async (changes, area) => {
     if (area !== 'local') return;
-    const keys = ['paused', 'parentUntil', 'allowSites', 'localWords', 'remoteWords', 'remote'];
+    const keys = ['paused', 'allowSites', 'localWords', 'remoteWords', 'remote'];
     if (!keys.some((key) => key in changes)) return;
     await loadState();
     if (!active()) unmask();
     else scheduleScan(50);
   });
 
-  // La fin du mode Parent remet le filtre en marche, sans attendre un changement de la page.
+  // La fin d'une autorisation (1 heure, 1 jour) remet le filtre en marche, sans attendre
+  // un changement de la page.
+  let allowedBefore = false;
   setInterval(() => {
-    if (state.parentUntil && state.parentUntil <= Date.now() && !overlay) scheduleScan(50);
+    const allowed = siteAllowed();
+    if (allowedBefore && !allowed) scheduleScan(50);
+    allowedBefore = allowed;
   }, 30_000);
 
   new MutationObserver(() => scheduleScan()).observe(document.documentElement, {

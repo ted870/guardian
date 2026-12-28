@@ -89,5 +89,5 @@ Après publication, mettre l'adresse de la boutique dans `server/public/extensio
 ## Avant chaque nouvelle version
 
 1. Monter `version` dans `extension/manifest.json`.
-2. `node --test extension/tests/` puis, serveur local lancé, `node extension/tests/navigateur.mjs` (Chrome et Edge).
+2. `node --test extension/tests/filter.test.mjs extension/tests/pin.test.mjs` puis, serveur local lancé, `node extension/tests/navigateur.mjs` (Chrome et Edge).
 3. `node extension/scripts/pack.mjs` et envoyer le ZIP dans les deux boutiques.

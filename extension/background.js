@@ -17,6 +17,7 @@ import {
   SERVER,
   activeSites,
   allowSite,
+  closeParentSession,
   get,
   normalizeSite,
   openParentSession,
@@ -357,6 +358,20 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     .then((result) => reply(result ?? {}))
     .catch((error) => reply({ error: error.message || String(error) }));
   return true;
+});
+
+// --- Mode Parent : il ne dure que le temps des réglages -----------------------------------
+
+let settingsPages = 0;
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name !== 'reglages' || !fromExtensionPage(port.sender)) return;
+  settingsPages++;
+  port.onMessage.addListener(() => {}); // messages réguliers : la page est toujours ouverte
+  port.onDisconnect.addListener(() => {
+    settingsPages = Math.max(0, settingsPages - 1);
+    if (settingsPages === 0) closeParentSession().catch(console.error);
+  });
 });
 
 // --- Démarrage, minuterie --------------------------------------------------------------

@@ -6,7 +6,7 @@ Le texte des diapositives reste **en anglais**, comme le pitch. Les notes pour l
 
 **Règle :** chaque phrase doit pouvoir être **montrée sur un téléphone** ou **sourcée**. Une phrase qui n'est ni l'une ni l'autre est retirée.
 
-## Ce qu'on peut montrer en direct aujourd'hui (v0.3.0, Samsung A16)
+## Ce qu'on peut montrer en direct aujourd'hui (ancienne version 0.3.0, Samsung A16)
 
 | Démonstration | Durée |
 |---|---|

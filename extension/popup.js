@@ -34,9 +34,11 @@ $('pin-form').addEventListener('submit', async (event) => {
   const result = await checkPin($('pin').value);
   $('pin').value = '';
   if (result.ok) {
+    // Le mode Parent sert aux réglages : on les ouvre directement. Il se fermera avec eux.
     $('pin-error').textContent = '';
     await openParentSession();
-    render();
+    await chrome.runtime.openOptionsPage();
+    window.close();
   } else {
     $('pin-error').textContent = result.waitS ? t('parent.pin.locked', result.waitS) : t('parent.pin.wrong');
   }

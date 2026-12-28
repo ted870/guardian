@@ -31,8 +31,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Tests du filtre (mêmes cas et même lexique que l'appli Android)
-        run: node --test extension/tests/
+      - name: Tests du filtre (même lexique que l'appli Android) et du code parent
+        run: node --test extension/tests/filter.test.mjs extension/tests/pin.test.mjs
 
       - name: Vérification du manifeste
         run: |

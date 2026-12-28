@@ -18,6 +18,7 @@ const MIN_WORD_LENGTH = 2;
 const PIN_ITERATIONS = 60_000;
 const PIN_MAX_FAILS = 5;
 const PIN_LOCK_MS = 60_000;
+const PIN_LOCK_MAX_MS = 60 * 60_000;
 
 export const get = (keys) => chrome.storage.local.get(keys);
 export const set = (values) => chrome.storage.local.set(values);
@@ -72,11 +73,18 @@ export async function checkPin(pin) {
     await set({ pinFails: null });
     return { ok: true };
   }
-  // Après un blocage terminé, le compte repart de zéro.
+  // Après un blocage terminé, le compte repart de zéro, mais le blocage suivant dure deux
+  // fois plus longtemps (1 min, 2, 4… jusqu'à 1 h) tant que le bon code n'a pas été tapé :
+  // essayer les 10 000 codes à 4 chiffres prendrait des semaines.
+  const locks = pinFails?.locks ?? 0;
   const count = (pinFails && !pinFails.until ? pinFails.count : 0) + 1;
-  const fails = count >= PIN_MAX_FAILS ? { count: 0, until: now + PIN_LOCK_MS } : { count, until: 0 };
-  await set({ pinFails: fails });
-  return { ok: false, waitS: fails.until ? Math.ceil(PIN_LOCK_MS / 1000) : 0 };
+  if (count < PIN_MAX_FAILS) {
+    await set({ pinFails: { count, until: 0, locks } });
+    return { ok: false, waitS: 0 };
+  }
+  const wait = Math.min(PIN_LOCK_MS * 2 ** locks, PIN_LOCK_MAX_MS);
+  await set({ pinFails: { count: 0, until: now + wait, locks: locks + 1 } });
+  return { ok: false, waitS: Math.ceil(wait / 1000) };
 }
 
 // --- Mots à bloquer -----------------------------------------------------------------

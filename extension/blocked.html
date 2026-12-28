@@ -17,8 +17,15 @@
       <textarea id="message" rows="2" maxlength="140" data-t-placeholder="ask.message"></textarea>
       <button id="send" class="light" data-t="ask.site"></button>
     </div>
-    <button id="allow" class="light" hidden data-t="site.allow"></button>
     <p class="say" id="say" aria-live="polite"></p>
+    <!-- Autoriser sur place : toujours avec le code parent, même en mode Parent. -->
+    <button id="parent" class="link" type="button" hidden data-t="site.parent"></button>
+    <form id="allow-form" hidden>
+      <p class="hint" data-t="site.parent.help"></p>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" data-t-placeholder="parent.pin" aria-label="Code parent">
+      <button id="allow" type="submit" class="light" data-t="site.allow"></button>
+      <p class="hint" id="pin-error" aria-live="polite"></p>
+    </form>
   </div>
   <script src="filter.js"></script>
   <script src="i18n.js"></script>
