@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GUARDIAN · Confidentialité</title>
+  <meta name="title-fr" content="GUARDIAN · Confidentialité">
+  <meta name="title-en" content="GUARDIAN · Privacy">
+  <meta name="theme-color" content="#14213d">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/pages.css">
+  <script src="/pages.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="GUARDIAN">
+        <img src="/icon.svg" alt="" width="32" height="32">
+        <span class="brand-name">GUARDIAN</span>
+      </a>
+      <div class="topbar-right"><button id="lang" class="lang" type="button">English</button></div>
+    </div>
+  </header>
+
+  <main class="doc" data-lang="fr">
+    <h1>Politique de confidentialité</h1>
+    <p class="lead">Cette politique couvre l'extension GUARDIAN pour Chrome et Edge et l'espace parent (guardian.mesdos.workers.dev). Mise à jour le 23 décembre 2026. GUARDIAN est un prototype en phase de test.</p>
+
+    <section class="panel">
+      <h2>En bref</h2>
+      <ul>
+        <li>Le texte des pages visitées par l'enfant est analysé <strong>sur l'ordinateur</strong>. Il n'est ni enregistré, ni envoyé à qui que ce soit.</li>
+        <li>GUARDIAN ne vend aucune donnée, n'affiche aucune publicité et ne suit pas l'enfant d'un site à l'autre.</li>
+        <li>Aucun nom de famille, aucune adresse, aucun e-mail n'est demandé.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Ce qui quitte l'ordinateur, et pourquoi</h2>
+      <table>
+        <tr><th>Nom d'un site nouvellement visité (par exemple <code>exemple.com</code>), sans le reste de l'adresse</th>
+          <td>Envoyé au filtre familial de Cloudflare (<code>family.cloudflare-dns.com</code>) pour savoir si le site est pour adultes, exactement comme une requête DNS. Gardé en mémoire 1 heure sur l'ordinateur pour ne pas redemander. <a href="https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/" rel="noopener">Politique de Cloudflare</a>.</td></tr>
+        <tr><th>Si l'ordinateur est relié à un espace parent</th>
+          <td>Vers le serveur GUARDIAN : le nom choisi pour l'ordinateur, la version de l'extension, l'état de la protection (active ou en pause), l'heure du dernier contact, la date d'un retrait de l'extension, et les demandes de l'enfant (le nom du site et un message facultatif de 140 caractères au plus).</td></tr>
+        <tr><th>Rien d'autre</th>
+          <td>Ni l'historique de navigation, ni le contenu des pages, ni les recherches, ni les messages.</td></tr>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Ce qui reste sur l'ordinateur</h2>
+      <p>L'empreinte du code parent (jamais le code lui-même), les réglages, les mots à bloquer, les sites autorisés par le parent et le nombre de pages masquées. Tout est effacé quand l'extension est retirée.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Ce que garde le serveur GUARDIAN</h2>
+      <ul>
+        <li>Les demandes de l'enfant et les réponses du parent : <strong>30 jours</strong>, puis effacées.</li>
+        <li>Les appareils reliés et les mots à bloquer du parent : jusqu'à ce que le parent les retire.</li>
+        <li>Si le parent active l'empreinte : une clé publique (jamais l'empreinte elle-même, qui reste dans son téléphone).</li>
+        <li>L'adresse IP sert seulement à limiter les abus (essais de code, création d'espaces) ; elle est effacée au plus tard après 24 heures.</li>
+      </ul>
+      <p class="note">Le serveur est hébergé par Cloudflare (Workers et base D1, région Europe de l'Ouest). Le parent est reconnu par un lien secret gardé dans son navigateur ; le serveur n'en garde qu'une empreinte.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Vos droits</h2>
+      <p>Le parent peut à tout moment délier un appareil et retirer ses mots depuis l'espace parent ; les données de l'appareil sont alors effacées du serveur. Pour toute question ou demande d'effacement complet, écrivez à l'adresse indiquée sur la fiche de l'extension dans la boutique (Chrome Web Store ou Edge Add-ons).</p>
+    </section>
+  </main>
+
+  <main class="doc" data-lang="en" hidden>
+    <h1>Privacy policy</h1>
+    <p class="lead">This policy covers the GUARDIAN extension for Chrome and Edge and the parent space (guardian.mesdos.workers.dev). Updated on 23 December 2026. GUARDIAN is a prototype in testing.</p>
+
+    <section class="panel">
+      <h2>In short</h2>
+      <ul>
+        <li>The text of pages the child visits is checked <strong>on the computer</strong>. It is never stored nor sent to anyone.</li>
+        <li>GUARDIAN sells no data, shows no ads and does not track the child across websites.</li>
+        <li>No surname, address or e-mail is asked.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>What leaves the computer, and why</h2>
+      <table>
+        <tr><th>The name of a newly visited website (for example <code>example.com</code>), without the rest of the address</th>
+          <td>Sent to the Cloudflare family filter (<code>family.cloudflare-dns.com</code>) to know whether the website is for adults, exactly like a DNS query. Kept in memory for 1 hour on the computer to avoid asking again. <a href="https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/" rel="noopener">Cloudflare's policy</a>.</td></tr>
+        <tr><th>If the computer is linked to a parent space</th>
+          <td>To the GUARDIAN server: the name chosen for the computer, the extension version, the protection status (on or paused), the time of last contact, the date the extension was removed, and the child's requests (the website name and an optional message of up to 140 characters).</td></tr>
+        <tr><th>Nothing else</th>
+          <td>No browsing history, page content, searches or messages.</td></tr>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>What stays on the computer</h2>
+      <p>A fingerprint of the parent code (never the code itself), the settings, the words to block, the websites allowed by the parent and the number of hidden pages. Everything is erased when the extension is removed.</p>
+    </section>
+
+    <section class="panel">
+      <h2>What the GUARDIAN server keeps</h2>
+      <ul>
+        <li>The child's requests and the parent's answers: <strong>30 days</strong>, then erased.</li>
+        <li>Linked devices and the parent's words to block: until the parent removes them.</li>
+        <li>If the parent turns on fingerprint: a public key (never the fingerprint itself, which stays in their phone).</li>
+        <li>The IP address is only used to limit abuse (code attempts, space creation); it is erased after 24 hours at most.</li>
+      </ul>
+      <p class="note">The server is hosted by Cloudflare (Workers and D1 database, Western Europe region). The parent is recognised by a secret link kept in their browser; the server keeps only a fingerprint of it.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Your rights</h2>
+      <p>The parent can unlink a device and remove their words at any time from the parent space; the device's data is then erased from the server. For any question or full erasure request, write to the address shown on the extension's store page (Chrome Web Store or Edge Add-ons).</p>
+    </section>
+  </main>
+
+  <footer class="footer">GUARDIAN · contrôle parental conçu au Cameroun</footer>
+</body>
+</html>

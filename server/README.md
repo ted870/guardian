@@ -9,6 +9,9 @@ Avec ce serveur, l'enfant demande depuis son téléphone et le parent répond de
 - **L'accord s'applique sur le téléphone en quelques secondes.** Le mode Parent s'ouvre, ou le site est résolu sans filtrage familial pendant la durée choisie.
 - **Mots à bloquer.** Le parent ajoute ses propres mots (100 au plus), depuis l'espace parent ou dans l'appli en mode Parent. Tout écran qui contient l'un d'eux est masqué sur le téléphone de l'enfant. Le téléphone reçoit la liste à chaque synchronisation.
 
+- **Ordinateurs.** L'extension Chrome et Edge (`extension/`) se relie avec le même code et utilise les mêmes adresses. L'espace parent la reconnaît à sa version (« navigateur x.y.z »). Si elle est retirée, le navigateur ouvre `/api/device/removed?h=<empreinte du jeton>`, qui lève l'alerte « extension retirée » puis renvoie vers `/retrait.html`.
+- **Pages publiques.** `/extension.html` (télécharger et installer l'extension ; le ZIP est refait avant `npm run dev` et `npm run deploy`) et `/confidentialite.html` (politique de confidentialité demandée par les boutiques).
+
 ## Ce que le serveur reçoit, et ce qu'il ne reçoit jamais
 
 | Reçu | Jamais reçu |
@@ -37,7 +40,7 @@ Il faut Node.js. La première fois, lancez `npm install` dans `server/`.
 cd server
 npm run db:local     # crée la base locale
 npm run dev          # http://127.0.0.1:8787
-npm run smoke        # 46 vérifications de bout en bout (dans un autre terminal)
+npm run smoke        # 52 vérifications de bout en bout (dans un autre terminal)
 ```
 
 ## Déployer sur Cloudflare

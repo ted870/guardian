@@ -1,7 +1,7 @@
 /**
  * GUARDIAN — serveur d'approbation à distance (Cloudflare Worker + D1).
  *
- * L'enfant demande depuis son téléphone (ouvrir le mode Parent, débloquer un site) ;
+ * L'enfant demande depuis son téléphone ou son ordinateur (ouvrir le mode Parent, débloquer un site) ;
  * le parent répond depuis son propre téléphone, dans l'espace parent web.
  * Le serveur ne reçoit jamais le contenu vu par l'enfant : seulement ses demandes
  * et l'état de la protection (VPN actif, lecture de l'écran active, coupure).
@@ -44,6 +44,7 @@ const CHALLENGE_TTL = 2 * MINUTE;
 const HISTORY_KEPT = 30 * 24 * 60 * MINUTE;
 const DEVICE_WINDOW = 24 * 60 * MINUTE; // demandes renvoyées au téléphone
 const MAX_PENDING_PER_DEVICE = 5;
+const THROTTLE_KEPT = 24 * 60 * MINUTE; // limites anti-abus (adresse IP)
 const MAX_WORDS = 100; // mots à bloquer par espace parent
 const WORD_MAX_LENGTH = 40;
 
@@ -158,6 +159,7 @@ async function throttled(db: D1, key: string, limit: number, window: number, now
 }
 
 async function countHit(db: D1, key: string, window: number, now: number): Promise<void> {
+  await db.prepare('DELETE FROM throttle WHERE window_start < ?').bind(now - THROTTLE_KEPT).run();
   await db
     .prepare(
       `INSERT INTO throttle (key, window_start, count) VALUES (?1, ?2, 1)
@@ -206,7 +208,7 @@ async function device(request: Request, env: Env): Promise<DeviceRow> {
         .bind(await hashToken(token))
         .first<DeviceRow>()
     : null;
-  if (!row) throw new HttpError(401, 'unknown_device', 'Ce téléphone n\'est plus relié au parent.');
+  if (!row) throw new HttpError(401, 'unknown_device', 'Cet appareil n\'est plus relié au parent.');
   return row;
 }
 
@@ -258,6 +260,8 @@ async function familyOverview(request: Request, env: Env, now: number): Promise<
   await env.DB.batch([
     env.DB.prepare('DELETE FROM requests WHERE family_id = ? AND created_at < ?').bind(family.id, now - HISTORY_KEPT),
     env.DB.prepare('DELETE FROM pairing_codes WHERE expires_at < ?').bind(now),
+    // Les adresses IP des limites anti-abus ne sont pas gardées plus de 24 heures.
+    env.DB.prepare('DELETE FROM throttle WHERE window_start < ?').bind(now - THROTTLE_KEPT),
   ]);
   const devices = await env.DB.prepare(
     `SELECT id, name, created_at, last_seen, app_version, vpn_on, screen_on, last_cut_at
@@ -426,7 +430,7 @@ async function removePasskey(request: Request, env: Env, now: number): Promise<R
   return json({ ok: true });
 }
 
-// --- Routes téléphone de l'enfant ---------------------------------------------
+// --- Routes appareil de l'enfant (téléphone ou extension du navigateur) ---------------------------------------------
 
 async function pair(request: Request, env: Env, now: number): Promise<Response> {
   const key = `pair:${clientIp(request)}`;
@@ -447,7 +451,7 @@ async function pair(request: Request, env: Env, now: number): Promise<Response> 
   }
   const token = randomToken();
   const id = crypto.randomUUID();
-  const name = cleanText(input.name, 40) ?? 'Téléphone';
+  const name = cleanText(input.name, 40) ?? 'Appareil';
   await env.DB.batch([
     env.DB.prepare('DELETE FROM pairing_codes WHERE code = ?').bind(code),
     env.DB.prepare('INSERT INTO devices (id, family_id, token_hash, name, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?)')
@@ -557,6 +561,28 @@ async function sync(request: Request, env: Env, now: number): Promise<Response> 
   });
 }
 
+/**
+ * Extension retirée d'un navigateur. Chrome et Edge ouvrent cette adresse juste après
+ * la désinstallation (chrome.runtime.setUninstallURL). Elle porte l'empreinte du jeton
+ * de l'appareil, jamais le jeton lui-même : elle ne permet que de lever cette alerte.
+ * Le parent la voit comme une coupure de la protection.
+ */
+async function removed(request: Request, env: Env, now: number): Promise<Response> {
+  const url = new URL(request.url);
+  const h = url.searchParams.get('h') ?? '';
+  if (/^[0-9a-f]{64}$/.test(h)) {
+    await env.DB.prepare(
+      'UPDATE devices SET last_cut_at = ?, vpn_on = 0, screen_on = 0 WHERE token_hash = ?',
+    )
+      .bind(now, h)
+      .run();
+  }
+  return new Response(null, {
+    status: 303,
+    headers: { Location: `${url.origin}/retrait.html`, 'Cache-Control': 'no-store' },
+  });
+}
+
 // --- Aiguillage -------------------------------------------------------------
 
 async function route(request: Request, env: Env): Promise<Response> {
@@ -582,6 +608,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (path === '/api/device' && method === 'DELETE') return unpair(request, env);
   if (path === '/api/device/requests' && method === 'POST') return createRequest(request, env, now);
   if (path === '/api/device/sync' && method === 'POST') return sync(request, env, now);
+  if (path === '/api/device/removed' && method === 'GET') return removed(request, env, now);
 
   throw new HttpError(404, 'not_found', 'Adresse inconnue.');
 }
