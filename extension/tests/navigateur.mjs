@@ -174,7 +174,7 @@ try {
   // 2. Premier lancement : la page des réglages s'ouvre, on choisit le code parent
   const optionsTarget = await waitFor(async () => (await targets()).find((t) => t.url.endsWith('options.html')));
   check(!!optionsTarget, 'réglages parent ouverts à l\'installation');
-  const options = await attach(optionsTarget.targetId);
+  let options = await attach(optionsTarget.targetId);
   await waitFor(() => evaluate(options, '!document.getElementById("setup").hidden'));
   await evaluate(options, `(() => {
     document.getElementById('setup-pin').value = '1234';
@@ -235,11 +235,11 @@ try {
   check(!(await overlayShown(tab)), 'page propre au chargement non masquée');
   check(await waitFor(() => overlayShown(tab), 5000), 'texte ajouté plus tard : page masquée');
 
-  // Le mode Parent lève le masque, sa fin le remet.
+  // Le mode Parent ne lève pas le masque : l'enfant peut s'asseoir juste après le parent.
   await storage(`chrome.storage.local.set({ parentUntil: Date.now() + 60000 })`);
-  check(await waitFor(async () => !(await overlayShown(tab)), 3000), 'mode Parent : masque levé');
+  await sleep(1500);
+  check(await overlayShown(tab), 'mode Parent : la page reste masquée');
   await storage('chrome.storage.local.set({ parentUntil: 0 })');
-  check(await waitFor(() => overlayShown(tab), 3000), 'fin du mode Parent : masque remis');
 
   // 6. Sites bloqués
   await go(tab, 'https://pornhub.com/', 1500);
@@ -254,7 +254,7 @@ try {
   listeners.push((m) => {
     if (m.method === 'Network.requestWillBeSent' && /google\.|bing\./.test(m.params.request.url)) seen.push(m.params.request.url);
   });
-  await cdp('Fetch.enable', { patterns: [{ urlPattern: '*safe=active*' }, { urlPattern: '*adlt=strict*' }, { urlPattern: '*://pornhub.com/*' }] }, tab.session);
+  await cdp('Fetch.enable', { patterns: [{ urlPattern: '*safe=active*' }, { urlPattern: '*adlt=strict*' }, { urlPattern: '*://pornhub.com/*' }, { urlPattern: '*://xvideos.com/*' }] }, tab.session);
   listeners.push((m) => {
     if (m.method === 'Fetch.requestPaused' && m.sessionId === tab.session) {
       cdp('Fetch.fulfillRequest', {
@@ -303,6 +303,31 @@ try {
   }, 70_000, 2000);
   check(!!overview, 'le serveur sait que l\'accord est appliqué');
 
+  // 9 bis. Le parent présent autorise un site sur place : toujours avec son code,
+  // même quand le mode Parent est ouvert (problème trouvé à l'essai sur Edge).
+  await storage('chrome.storage.local.set({ parentUntil: Date.now() + 120000 })');
+  await go(tab, 'https://xvideos.com/', 1500);
+  const formState = await evaluate(tab.session, `({
+    form: document.getElementById('allow-form').hidden,
+    parent: document.getElementById('parent').hidden,
+    oneClick: [...document.querySelectorAll('button')].some((b) => !b.closest('[hidden]') && !b.hidden && /autoriser|allow/i.test(b.textContent)),
+  })`);
+  check(formState.form && !formState.parent && !formState.oneClick, 'mode Parent ouvert : aucun bouton n\'autorise le site sans code', formState);
+  await evaluate(tab.session, `(() => {
+    document.getElementById('parent').click();
+    document.getElementById('pin').value = '9999';
+    document.getElementById('allow-form').requestSubmit();
+  })()`);
+  await sleep(1500);
+  const wrong = await evaluate(tab.session, `({ at: location.href, error: document.getElementById('pin-error').textContent })`);
+  check(wrong.at.includes('/blocked.html#') && wrong.error.length > 0, 'mauvais code : le site reste bloqué', wrong);
+  await evaluate(tab.session, `(() => {
+    document.getElementById('pin').value = '1234';
+    document.getElementById('allow-form').requestSubmit();
+  })()`);
+  check(await waitFor(async () => (await href(tab)) === 'https://xvideos.com/' && 'ok', 8000), 'bon code parent : le site s\'ouvre');
+  await storage('chrome.storage.local.set({ parentUntil: 0 })');
+
   // 10. Pause : plus rien n'est filtré ; reprise : tout revient.
   await storage('chrome.storage.local.set({ paused: true })');
   const noRules = await waitFor(async () => (await storage('chrome.declarativeNetRequest.getDynamicRules().then((r) => r.length)')) === 0 && 'ok');
@@ -317,6 +342,16 @@ try {
   await evaluate(options, 'chrome.runtime.sendMessage({ type: "sync" })').catch(() => {});
   const forgotten = await waitFor(() => storage('chrome.storage.local.get(["remote", "remoteWords"]).then((s) => !s.remote && !s.remoteWords?.length && "ok")'));
   check(forgotten, 'délié par le parent : liaison et mots du parent oubliés');
+
+  // 11 bis. Fermer les réglages ferme le mode Parent (il ne reste pas ouvert 5 minutes).
+  await storage('chrome.storage.local.set({ parentUntil: Date.now() + 240000 })');
+  await cdp('Target.closeTarget', { targetId: optionsTarget.targetId });
+  const closed = await waitFor(() => storage('chrome.storage.local.get("parentUntil").then((s) => (s.parentUntil ?? 0) === 0 && "ok")'), 5000);
+  check(closed, 'réglages fermés : mode Parent fermé');
+  const reopened2 = await cdp('Target.createTarget', { url: `chrome-extension://${extId}/options.html` });
+  options = await attach(reopened2.targetId);
+  await sleep(1500);
+  check(await evaluate(options, '!document.getElementById("locked").hidden'), 'réglages rouverts : le code parent est redemandé');
 
   // 12. Retrait de l'extension : le navigateur ouvre l'adresse prévue, le parent est prévenu.
   await storage('chrome.storage.local.set({ parentUntil: Date.now() + 120000 })');

@@ -137,3 +137,10 @@ body.blocked { min-height: 100vh; display: grid; place-items: center; background
 
 form.grid, .grid { display: grid; gap: 10px; }
 #settings { display: grid; gap: 16px; }
+
+/* « Je suis le parent » sur la page « Site bloqué » */
+.blocked button.link { background: none; color: #c7d2fe; text-decoration: underline; font-weight: 500; padding: 6px; width: auto; justify-self: center; }
+.blocked #allow-form { display: grid; gap: 10px; }
+.blocked .hint { font-size: 14px; color: #c7d2fe; min-height: 0; }
+.blocked #pin { border: 0; text-align: center; letter-spacing: 0.3em; font-size: 18px; }
+.blocked #pin::placeholder { letter-spacing: normal; font-size: 15px; }

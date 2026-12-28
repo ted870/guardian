@@ -27,9 +27,25 @@ Le plan de référence est [docs/plan-80-pourcent.md](docs/plan-80-pourcent.md).
 | 1er mai 2027 | Bêta avec 100 parents, couche 3 (images) en test |
 | 15 septembre 2027 | Mise en production, après validation des déclarations Google Play |
 
+## Numéros de version
+
+Depuis le 28 décembre 2026, chaque partie de GUARDIAN repart de **1.0.0** : l'appli Android, l'extension du navigateur, la protection Windows et le serveur. Un numéro a trois parties, par exemple 1.2.3 :
+
+| Partie | Quand elle augmente | Exemple |
+|---|---|---|
+| 1re (1.x.x) | Grand changement, que le parent doit réapprendre | 1.4.2 → 2.0.0 |
+| 2e (x.2.x) | Nouvelle fonction | 1.0.3 → 1.1.0 |
+| 3e (x.x.3) | Correction, sans nouvelle fonction | 1.1.0 → 1.1.1 |
+
+Chaque partie de GUARDIAN garde son propre numéro : corriger l'extension ne change pas le numéro de l'appli Android.
+
+Les versions d'avant, en 0.x (jusqu'à 0.6.0 pour Android et 0.2.1 pour l'extension), étaient des essais. Elles restent citées dans l'historique Git et dans certains documents.
+
+Pour l'appli Android, le code interne `versionCode` (dans `android/app/build.gradle.kts`) continue d'augmenter de 1 à chaque version publiée. Sans cela, le téléphone refuse d'installer la nouvelle version par-dessus l'ancienne.
+
 ## État actuel
 
-L'**approbation à distance** fonctionne de bout en bout : appli Android 0.5.0 et espace parent dans `server/`. Le scénario de démonstration est dans [server/README.md](server/README.md).
+L'**approbation à distance** fonctionne de bout en bout : appli Android et espace parent dans `server/`. Le scénario de démonstration est dans [server/README.md](server/README.md).
 
 Le contenu de `dashboard/` et `supabase/` est le **prototype généré avec Bolt**. Il sert de point de départ, mais il contient encore des éléments à retirer avant la bêta :
 

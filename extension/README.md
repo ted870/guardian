@@ -9,7 +9,7 @@ Extension de contrôle parental pour les ordinateurs de la famille ou de l'écol
 | YouTube mode restreint strict | Oui | Oui (en-tête `YouTube-Restrict: Strict`, documenté par Google) |
 | Texte inadapté masqué | Écran masqué, toutes les applis | Page masquée, même lexique (`filter.js`, copie de `Lexicon.kt`/`TextFilter.kt`) |
 | Mots à bloquer du parent | Oui | Oui (sur l'ordinateur et depuis l'espace parent) |
-| Code parent, mode Parent 5 min, pause | Oui | Oui (pause gardée après redémarrage) |
+| Code parent, mode Parent, pause | Oui | Oui. Le mode Parent ne sert qu'aux réglages : il se ferme avec eux (5 min au plus) et ne lève ni le masquage ni le blocage. Autoriser un site sur place demande toujours le code. Mauvais codes : blocage de 1 min, puis 2, 4… jusqu'à 1 h. La pause est gardée après un redémarrage. |
 | Demandes au parent, accords à distance | Oui | Oui : même serveur, même code de liaison à 6 chiffres |
 
 Le texte des pages est analysé sur l'ordinateur, jamais envoyé. Seul le nom d'un nouveau site part vers le filtre familial de Cloudflare, comme une requête DNS.
@@ -39,14 +39,14 @@ Le texte des pages est analysé sur l'ordinateur, jamais envoyé. Seul le nom d'
 
 ```bash
 # Filtre de texte : mêmes cas que l'appli Android, et même lexique (vérifié)
-node --test extension/tests/
+node --test extension/tests/filter.test.mjs extension/tests/pin.test.mjs
 
 # Bout en bout dans un vrai Chrome sans fenêtre, contre le serveur local
 cd server && npm run dev            # dans un premier terminal
 node extension/tests/navigateur.mjs # dans un second ; Edge : passer le chemin de msedge.exe
 ```
 
-Le test de bout en bout charge l'extension dans un profil vide. Il vérifie 32 points : règles, code parent, liaison, mots du parent, masquage, sites bloqués (les deux chemins), recherche protégée Google et Bing, YouTube, demande et accord, pause, déliaison, et retrait de l'extension avec l'alerte au parent. Il n'utilise que quelques Ko de données.
+Le test de bout en bout charge l'extension dans un profil vide. Il vérifie 36 points : règles, code parent, liaison, mots du parent, masquage, sites bloqués (les deux chemins), recherche protégée Google et Bing, YouTube, demande et accord, code parent exigé pour autoriser un site même en mode Parent, fermeture du mode Parent avec les réglages, pause, déliaison, et retrait de l'extension avec l'alerte au parent. Il n'utilise que quelques Ko de données.
 
 ## Fabriquer le ZIP
 

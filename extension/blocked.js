@@ -1,4 +1,4 @@
-import { activeSites, allowSite, get, normalizeSite, parentUntil, send, siteMatches } from './common.js';
+import { activeSites, allowSite, checkPin, get, normalizeSite, send, siteMatches } from './common.js';
 
 const { t, fill, loadLanguage } = globalThis.GuardianI18n;
 const $ = (id) => document.getElementById(id);
@@ -28,9 +28,8 @@ async function render() {
     location.replace(target);
     return;
   }
-  const until = await parentUntil();
-  $('ask').hidden = !remote?.token || !domain || !!until;
-  $('allow').hidden = !until || !domain;
+  $('ask').hidden = !remote?.token || !domain;
+  $('parent').hidden = !domain || !$('allow-form').hidden;
 }
 
 $('back').addEventListener('click', () => {
@@ -38,8 +37,26 @@ $('back').addEventListener('click', () => {
   else location.replace('about:blank');
 });
 
-$('allow').addEventListener('click', async () => {
-  if (await parentUntil()) await allowSite(domain, 60);
+$('parent').addEventListener('click', () => {
+  $('parent').hidden = true;
+  $('allow-form').hidden = false;
+  $('pin').focus();
+});
+
+// Le parent présent autorise le site en tapant son code. Le mode Parent ne suffit pas :
+// un enfant assis devant l'ordinateur juste après le parent ne doit rien pouvoir débloquer.
+$('allow-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  $('allow').disabled = true;
+  const result = await checkPin($('pin').value);
+  $('pin').value = '';
+  $('allow').disabled = false;
+  if (!result.ok) {
+    $('pin-error').textContent = result.waitS ? t('parent.pin.locked', result.waitS) : t('parent.pin.wrong');
+    return;
+  }
+  $('pin-error').textContent = '';
+  await allowSite(domain, 60); // l'autorisation arrive par chrome.storage et rouvre le site
 });
 
 $('send').addEventListener('click', async () => {

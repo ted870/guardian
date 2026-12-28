@@ -43,7 +43,7 @@ Une ligne par point de toucher ou par événement de tâche, triées par `t_ms`.
 
 Les colonnes de toucher sont vides sur les lignes d'événement de tâche, et inversement.
 
-Un geste, du doigt posé (`down`) au doigt levé (`up`), porte le numéro de l'exercice où il a commencé. **Fichiers de la version 0.4.0 :** la fin de chaque glissement est notée dans l'exercice de code suivant, sans `down`. Pour les corriger, rattachez au glissement précédent tout point d'un exercice de code qui précède son premier `down`.
+Un geste, du doigt posé (`down`) au doigt levé (`up`), porte le numéro de l'exercice où il a commencé. **Fichiers de l'ancienne version 0.4.0 de l'appli :** la fin de chaque glissement est notée dans l'exercice de code suivant, sans `down`. Pour les corriger, rattachez au glissement précédent tout point d'un exercice de code qui précède son premier `down`.
 
 ## Ce que montre la première séance d'essai (P01, Samsung A16)
 
