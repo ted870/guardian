@@ -6,9 +6,9 @@ Responsable : NOUPET Deric. Projet Kotlin, sans bibliothèque externe. Il vise A
 
 | Brique | État |
 |---|---|
-| Couche 1 (DNS) | Faite, testée sur Samsung A16 (v0.2.0) |
-| Code parent, mode Parent, VPN toujours activé, alerte de coupure | Faits, testés (v0.2.0) |
-| Couche 2 (texte à l'écran) et protection contre la désinstallation | Écrite (v0.3.0), à tester |
+| Couche 1 (DNS) | Faite, testée sur Samsung A16 (ancienne version 0.2.0) |
+| Code parent, mode Parent, VPN toujours activé, alerte de coupure | Faits, testés (ancienne version 0.2.0) |
+| Couche 2 (texte à l'écran) et protection contre la désinstallation | Écrite (ancienne version 0.3.0), à tester |
 
 Le code est dans `app/src/main/java/cm/guardian/app/` :
 

@@ -209,8 +209,24 @@ $('lang').addEventListener('change', () =>
 );
 
 chrome.storage.onChanged.addListener(() => render());
-// Le compte à rebours du mode Parent, et sa fin.
-setInterval(render, 20_000);
+
+// Le service de fond sait que cette page est ouverte : quand la dernière page des réglages
+// se ferme, il ferme le mode Parent. Le message régulier le garde éveillé pendant ce temps.
+// Si le service de fond redémarre (mise à jour), la page se signale de nouveau.
+let settingsPort;
+function connectSettings() {
+  settingsPort = chrome.runtime.connect({ name: 'reglages' });
+  settingsPort.onDisconnect.addListener(() => setTimeout(connectSettings, 500));
+}
+connectSettings();
+setInterval(() => {
+  render(); // compte à rebours du mode Parent, et sa fin
+  try {
+    settingsPort.postMessage('ouverte');
+  } catch {
+    // reconnexion en cours
+  }
+}, 20_000);
 
 $('pair-name').value = '';
 await loadLanguage();
