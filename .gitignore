@@ -14,6 +14,7 @@ lerna-debug.log*
 *.local
 *.keystore
 *.jks
+*.p12
 google-services.json
 
 # Tableau de bord web (dashboard/)
